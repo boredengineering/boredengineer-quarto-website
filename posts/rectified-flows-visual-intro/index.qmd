@@ -1,0 +1,549 @@
+---
+title: "A Visual Introduction to Rectified Flow Matching"
+description: "From curved transport paths to real-time VLAs, World Action Models, modern LLMs, and Reverse Flow Matching — an interactive 18-figure visual guide running live 2D neural ODE models in your browser."
+author:
+  - name: Renan Monteiro Barbosa
+    affiliations:
+      - name: Tarfy Cybernetics
+      - name: Bored Engineering
+date: "2026-11-24"
+categories: [Physical-AI, Generative-Models, Flow-Matching, Robotics, VLA, WAM]
+image: images/og-blog-rectified-flows.png
+draft: false
+bibliography: references.bib
+link-citations: true
+resources:
+  - rf_data.json
+  - rf-visuals.js
+format:
+  html:
+    css:
+      - ../../styles.css
+      - rf-visuals.css
+    include-after-body:
+      text: |
+        <script type="module" src="rf-visuals.js"></script>
+---
+
+::: {.callout-note}
+## Series Context: Foundations of Modern Generative Transport
+
+Modern **Vision-Language-Action (VLA)** policies ($\pi_0$, NVIDIA GR00T, SmolVLA), **World Action Models (WAMs)**, and emerging **flow-based LLMs** increasingly rely on **Flow Matching** and **Rectified Flows** to generate continuous actions, latent rollouts, and structured outputs in just a handful of steps.
+
+This interactive visual essay is **Part 1** of our foundational series on generative transport. Every animation below runs live in your browser from real trained 2D neural ODE models—building the geometric intuition needed to explore open research directions in **Part 2**, including **Reverse Flow Matching (RFM)**.
+:::
+
+## 1. Introduction
+
+For the last decade, generative modeling lived under a painful speed–quality trade-off. Diffusion models and early continuous normalizing flows could learn extraordinarily rich, multimodal distributions—images, video frames, protein backbones, and continuous robot trajectories—but generating a single sample required stepping cautiously along a heavily curved trajectory through high-dimensional space, burning 30 to 100 sequential neural network evaluations.
+
+In offline image synthesis, waiting two seconds for 50 denoising steps is an inconvenience. In **Physical AI**, waiting two seconds is a collision. A bimanual manipulator running a **Vision-Language-Action (VLA)** policy like $\pi_0$ [@black2024pi0], NVIDIA GR00T [@bjorck2025gr00t], or SmolVLA [@shukor2025smolvla] must synthesize multi-step continuous action chunks at 20–50 Hz. A **World Action Model (WAM)** simulating candidate futures inside a closed planning loop cannot afford 50 sequential forward passes per imagined rollout. And modern **flow-based LLMs** exploring parallel, non-autoregressive generation [@gat2024discrete] live or die by how few refinement steps it takes to transport noise into coherent tokens.
+
+**Rectified Flows** [@liu2023flow]—closely unified with **Flow Matching** [@lipman2023flow] and **Stochastic Interpolants** [@albergo2023building]—solve this latency wall with a remarkably simple geometric insight: *if you straighten the transport paths between noise and data, a cheap numerical solver can leap from noise to data in just one to four steps without losing accuracy.*
+
+:::: {.rf-figure}
+::: {data-rf-widget="hero-comparison"}
+:::
+
+::: {.rf-caption}
+**Figure 1:** **A rectified flow model (right) learns nearly straight transport paths compared to a standard flow matching model (left).** Both models transport the exact same 2D Gaussian source distribution $p_0$ onto the exact same target smiley-face manifold $p_1$, yet standard flow matching bends sharply around empty regions while rectified flow moves almost linearly—cutting Euler discretization error by over 40× at a single step. *Click either panel to spawn matched trajectories live.*
+:::
+::::
+
+In this post, we unpack **Flow Matching** and **Rectified Flows** from first principles using 18 live, interactive 2D visualizations. Rather than treating these ideas as abstract differential equations, we will watch real neural velocity fields bend, cross, untangle, and straighten—and conclude by showing how these exact geometric primitives generalize to **VLAs, WAMs, modern LLMs**, and **Reverse Flow Matching (RFM)** [@li2026reverse].
+
+:::: {.rf-roadmap}
+::: {.rf-roadmap-title}
+How to Read This Visual Guide
+:::
+
+- **Part I (§2 — The Mechanics):** How continuous flows transport noise into structured data, and why Conditional Flow Matching trains without running an ODE solver.
+- **Part II (§3 — The Curvature Trap):** Why random couplings cross, trigger *spontaneous symmetry breaking* at speciation time $t_S$, and cause 1-step Euler solvers to collapse into off-manifold dead zones.
+- **Part III (§4–5 — Straightening & Real-World AI):** How Reflow untangles paths for 1–4 step generation, when a single step is already enough in robotics (unimodal stretches & MAWS warm starts), and where open research like Reverse Flow Matching begins.
+::::
+
+---
+
+## 2. Background
+
+### 2.1 Flow-Based Generative Models
+
+A generative model's job is straightforward to state: given samples from a complex, unknown target data distribution $p_1$ (say, valid 7-DoF robot grasp trajectories or our 2D smiley-face manifold), learn a fast procedure that transforms easy-to-sample noise $x_0 \sim p_0 = \mathcal{N}(0, \sigma^2 I)$ into realistic target samples $x_1 \sim p_1$.
+
+Flow-based models—specifically **Continuous Normalizing Flows (CNFs)** [@chen2018neural]—perform this transformation continuously over a pseudo-time variable $t \in [0, 1]$. Instead of teleporting $x_0$ straight to $x_1$ in a single black-box map, a neural network parameterizes a time-dependent **velocity field** $v_\theta(x, t) \in \mathbb{R}^d$ that tells every point $x$ which direction and how fast to move at instant $t$:
+
+$$
+\frac{d x_t}{dt} = v_\theta(x_t, t), \qquad x_0 \sim p_0.
+$$
+
+:::: {.rf-figure}
+::: {data-rf-widget="fm-curved-flow"}
+:::
+
+::: {.rf-caption}
+**Figure 2:** **A flow matching model transforms simple Gaussian noise $p_0$ into a structured 2D manifold $p_1$ along curved trajectories.** Notice how particles starting on the periphery first sweep inward toward the center before flaring outward onto the eyes and smile arc. *Tap anywhere near $p_0$ on the left to integrate a live trajectory from that point.*
+:::
+::::
+
+As every particle $x_0 \sim p_0$ follows the flow map $\psi_t(x_0)$ defined by the ODE above, the entire probability distribution evolves smoothly along a **probability path** $p_t(x)$ interpolating between $p_0$ at $t=0$ and $p_1$ at $t=1$. Formally, $p_t$ and $v_\theta$ are coupled by the **continuity equation** (conservation of probability mass):
+
+$$
+\frac{\partial p_t(x)}{\partial t} + \nabla \cdot \big(p_t(x)\, v_\theta(x, t)\big) = 0.
+$$
+
+:::: {.rf-figure}
+::: {data-rf-widget="probability-path"}
+:::
+
+::: {.rf-caption}
+**Figure 3:** **The probability path $p_t(x)$ of a continuous normalizing flow.** Scrub $t$ from $0$ to $1$ to watch probability density continuously split from a single unimodal Gaussian cloud into three disconnected modes (two eyes and a curved smile), guided by the overlaid sample trajectories $\psi_t(x_0)$.
+:::
+::::
+
+Zooming in on a single sample makes the ODE mechanics concrete. At every instant $t$, our neural network evaluates the instantaneous tangent vector $v_\theta(x_t, t)$ at the particle's current location $x_t$:
+
+:::: {.rf-figure}
+::: {data-rf-widget="single-trajectory"}
+:::
+
+::: {.rf-caption}
+**Figure 4:** **A single sample trajectory $\psi_t(x_0)$ with its instantaneous velocity vector $v_\theta(x_t, t)$ (green arrow).** Watch how the direction and magnitude of the green tangent arrow rotate substantially mid-flight as the particle navigates around empty space. *Tap anywhere in $p_0$ to launch a new sample.*
+:::
+::::
+
+In practice, we cannot integrate a neural ODE analytically. Instead, we discretize $t \in [0, 1]$ into $N$ small intervals of width $\Delta t = 1/N$ and step forward using a numerical integrator—most commonly the **Forward Euler method**:
+
+$$
+x_{t + \Delta t} = x_t + \Delta t \cdot v_\theta(x_t, t).
+$$
+
+Each step costs one full forward pass through the neural network (often measured as **NFE**—*Number of Function Evaluations*).
+
+:::: {.rf-figure}
+::: {data-rf-widget="euler-integration"}
+:::
+
+::: {.rf-caption}
+**Figure 5:** **Discrete Euler integration through a learned time-dependent velocity field.** Each orange arrow advances $x_t$ linearly along $v_\theta(x_t, t)$ for duration $\Delta t = 1/N$. Drag the step slider down from $N = 16$ to $N = 2$ to watch the discrete approximation overshoot the dashed reference ODE curve and accumulate endpoint error (red).
+:::
+::::
+
+---
+
+### 2.2 Flow Matching & Conditional Flow Matching
+
+Early Continuous Normalizing Flows were notoriously slow to train because they required simulating the ODE *during training* and backpropagating through the solver via maximum likelihood. **Flow Matching** [@lipman2023flow] eliminates simulation from training entirely by posing a direct regression problem: if we knew a ground-truth marginal velocity field $u_t(x)$ that generates the target probability path $p_t$, we could simply minimize squared error:
+
+$$
+\mathcal{L}_{\text{FM}}(\theta) = \mathbb{E}_{t \sim \mathcal{U}[0,1],\; x \sim p_t} \Big[ \big\| v_\theta(x, t) - u_t(x) \big\|_2^2 \Big].
+$$
+
+There is an obvious catch: **we do not know the marginal velocity field $u_t(x)$ or marginal density $p_t(x)$ in closed form!**
+
+The breakthrough of **Conditional Flow Matching (CFM)** is to build $p_t$ as a mixture of trivial **conditional paths** between individual pairs $(x_0, x_1)$. The cleanest choice—and the foundation of rectified flows—is **linear interpolation**:
+
+$$
+x_t = (1 - t)\, x_0 + t\, x_1, \qquad u_t(x_t \mid x_0, x_1) = \frac{d x_t}{dt} = x_1 - x_0.
+$$
+
+:::: {.rf-figure}
+::: {data-rf-widget="linear-interpolation"}
+:::
+
+::: {.rf-caption}
+**Figure 6:** **Linear interpolation between a single source point $x_0$ and target point $x_1$.** Along this conditional straight line, the target velocity $u_t = x_1 - x_0$ is completely constant in time. *Click either side of the canvas to reposition $x_0$ or $x_1$.*
+:::
+::::
+
+If we freeze a single target point $x_1$, its conditional velocity field $u_t(x \mid x_1) = \frac{x_1 - x}{1 - t}$ (for $t \in [0, 1)$) is utterly simple: every point in space just has an arrow pointing straight at $x_1$:
+
+:::: {.rf-figure}
+::: {data-rf-widget="conditional-field"}
+:::
+
+::: {.rf-caption}
+**Figure 7:** **The conditional velocity field $u_t(x \mid x_1) = \frac{x_1 - x}{1 - t}$ for a fixed target point $x_1$ (direction snapshot at fixed $t < 1$).** Every arrow points radially toward $x_1$, with magnitude proportional to $\|x_1 - x\| / (1 - t)$. *Click anywhere on the canvas to relocate $x_1$ and watch the entire conditional field re-orient immediately.*
+:::
+::::
+
+Now replace the intractable marginal target $u_t(x)$ with the trivial conditional target $u_t(x_t \mid x_0, x_1) = x_1 - x_0$ to form the **Conditional Flow Matching objective**:
+
+$$
+\mathcal{L}_{\text{CFM}}(\theta) = \mathbb{E}_{t \sim \mathcal{U}[0,1],\; (x_0, x_1) \sim \pi} \Big[ \big\| v_\theta(x_t, t) - (x_1 - x_0) \big\|_2^2 \Big], \qquad x_t = (1-t)x_0 + t x_1.
+$$
+
+:::: {.rf-figure}
+::: {data-rf-widget="cfm-objective"}
+:::
+
+::: {.rf-caption}
+**Figure 8:** **The Conditional Flow Matching training signal.** At each sampled pair $(x_0, x_1)$ and time $t$, we evaluate the network $v_\theta(x_t, t)$ (orange) and regress it toward the constant conditional velocity $u_t = x_1 - x_0$ (blue), minimizing the squared residual (red dashed segment). Crucially, $v_\theta$ only observes $(x_t, t)$—never $x_1$ directly.
+:::
+::::
+
+Why does regressing against noisy per-pair vectors $x_1 - x_0$ recover the exact marginal velocity field $u_t(x)$? By the **conditional $L^2$ Pythagorean projection identity** (the same mathematical fact that makes least squares return the conditional expectation), the CFM and FM objectives differ only by a constant independent of $\theta$:
+
+$$
+\nabla_\theta \mathcal{L}_{\text{CFM}}(\theta) = \nabla_\theta \mathcal{L}_{\text{FM}}(\theta),
+$$
+
+and the unique global minimizer at every point $(x, t)$ is the **conditional expectation** of the pairwise velocities passing through $x$ at time $t$:
+
+$$
+v^*(x, t) = \mathbb{E}_{(X_0, X_1) \sim \pi}\!\Big[\, X_1 - X_0 \;\Big|\; X_t = x \,\Big].
+$$
+
+::: {.callout-tip}
+## Remember This Equation—It Is the Key to Everything That Follows
+
+The conditional expectation $v^*(x, t) = \mathbb{E}[X_1 - X_0 \mid X_t = x]$ explains **both**:
+
+1. Why standard Flow Matching produces **curved** trajectories (Section 3.3), and
+2. How **Reverse Flow Matching (RFM)** explores training flow policies *without* target data samples by inferring the posterior distribution over $X_0$ given $X_t$ (Section 5.3).
+:::
+
+::: {.rf-takeaway}
+**Key Takeaway (§2):** Conditional Flow Matching eliminates ODE simulation during training by regressing onto trivial straight per-pair velocities $x_1 - x_0$—yet still recovers the exact marginal conditional-expectation field $v^*(x, t) = \mathbb{E}[X_1 - X_0 \mid X_t = x]$.
+:::
+
+---
+
+## 3. The Problem: Why Naive Flow Matching Curves
+
+Wait a second. We trained our neural network exclusively on **straight** linear interpolations $x_t = (1 - t)x_0 + t x_1$ with constant velocities $x_1 - x_0$. So why, when we actually integrate the trained Flow Matching model at inference time, do its trajectories curve sharply?!
+
+Let's remove the horizontal time shift and superimpose the 2D trajectories directly on top of $p_0$ and $p_1$ to see the bending starkly:
+
+:::: {.rf-figure}
+::: {data-rf-widget="superimposed-curvature"}
+:::
+
+::: {.rf-caption}
+**Figure 9:** **Superimposed 2D view of Flow Matching trajectories.** Without horizontal time unrolling, the severe bending of standard 1-FM is unmistakable: trajectories sweep inward toward the origin (mean arc-to-chord ratio **2.21×**), execute sharp J-turns around empty regions, and then hook outward onto the eyes and smile. *Tap anywhere to trace live paths.*
+:::
+::::
+
+### 3.1 Curvature Is the Enemy of Speed
+
+Why does curvature matter so much in practice? Look at the local truncation error of Forward Euler over a single step of size $\Delta t$. By Taylor's theorem:
+
+$$
+x(t + \Delta t) = x(t) + \Delta t\, x'(t) + \frac{\Delta t^2}{2}\, x''(t) + \mathcal{O}(\Delta t^3).
+$$
+
+Forward Euler captures only the first two terms. Its truncation error is governed directly by the **second derivative** (trajectory acceleration, driven by path bending and speed changes) $\|x''(t)\|$:
+
+- When a trajectory **bends or accelerates sharply** ($\|x''(t)\| \gg 0$), Euler must take tiny steps ($\Delta t \ll 1$, i.e., large $N$) to stay on the manifold.
+- When a trajectory moves **straight at constant velocity** ($x''(t) \equiv 0$), all higher-order Taylor terms vanish identically—meaning **a single Euler step ($N = 1$) is exact!**
+
+:::: {.rf-figure}
+::: {data-rf-widget="curvature-vs-euler"}
+:::
+
+::: {.rf-caption}
+**Figure 10:** **Curvature directly controls Euler discretization error.** Comparing a high-curvature trajectory (left) against a near-straight trajectory (right) under identical step budgets $N$. Drag $N$ down to 1–4 steps: the high-curvature Euler rollout diverges dramatically from ground truth, whereas the near-straight path stays accurate even at $N = 1$.
+:::
+::::
+
+In robotics and foundation models, every Euler step is a full forward pass through a multi-billion-parameter Vision-Language-Action transformer or World Action Model. Cutting $N$ from 32 steps down to 1–4 steps is not a minor optimization—it is an **8× to 32× wall-clock speedup**, the difference between a sluggish 3 Hz demo and a reactive 50 Hz closed-loop controller.
+
+---
+
+### 3.2 What Is a Coupling?
+
+To understand *why* trajectories curve, we have to inspect the joint distribution $\pi(x_0, x_1)$ used during training—known in optimal transport as a **coupling** of $p_0$ and $p_1$ (a joint distribution whose marginals are $p_0$ and $p_1$).
+
+In standard Flow Matching, we sample $x_0 \sim p_0$ and $x_1 \sim p_1$ completely independently:
+
+$$
+\pi_{\text{ind}}(x_0, x_1) = p_0(x_0)\, p_1(x_1).
+$$
+
+Under an **independent coupling**, a noise point on the far left of $p_0$ is just as likely to be paired with the far-right eye as with the left eye. The straight chords connecting all pairs form a dense, tangled web crossing right through the middle of space:
+
+:::: {.rf-figure}
+::: {data-rf-widget="independent-coupling"}
+:::
+
+::: {.rf-caption}
+**Figure 11:** **An independent coupling $\pi_{\text{ind}} = p_0 \otimes p_1$.** Random pairing creates massive path tangling and high average squared transport distance ($\mathbb{E}\|x_1 - x_0\|_2^2 \approx 1.584$). *Hover over any point to inspect its random partner, or resample a new random pairing.*
+:::
+::::
+
+Contrast that with an **Optimal Transport (OT) coupling** $\pi_{\text{OT}}$—the joint distribution minimizing total squared transport cost $\mathbb{E}_{(x_0, x_1)\sim\pi}[\|x_1 - x_0\|_2^2]$. Using the **Sinkhorn-Knopp algorithm** [@cuturi2013sinkhorn] on the *exact same* 36 source and target points, the tangled web collapses into clean, parallel, non-crossing segments:
+
+:::: {.rf-figure}
+::: {data-rf-widget="ot-coupling"}
+:::
+
+::: {.rf-caption}
+**Figure 12:** **An Optimal Transport coupling computed via Sinkhorn-Knopp on the exact same points as Figure 11.** Mean squared transport distance plummets by **5.1×** (from $1.584$ down to $0.310$), and almost every crossing vanishes. *Hover over any point to trace its OT partner.*
+:::
+::::
+
+If Optimal Transport eliminates crossings so cleanly, why don't we just run Sinkhorn OT on every training batch? Minibatch OT [@tong2024improving] helps in low dimensions, but exact OT scales cubically/quadratically with batch size and suffers from the curse of dimensionality: in high-dimensional action chunks or image/LLM latents, a minibatch of 256 random samples is far too sparse to approximate the true population OT plan. We need a scalable way to untangle couplings in *any* dimension.
+
+---
+
+### 3.3 Paths Crossed at the Wrong Time
+
+Now put two facts together:
+
+1. Under an independent coupling, linear interpolation chords **cross each other** at intermediate points $(x_t, t)$.
+2. The optimal $L^2$ velocity field $v^*(x_t, t) = \mathbb{E}[X_1 - X_0 \mid X_t = x_t]$ must output a **single deterministic vector** at $(x_t, t)$.
+
+When two paths $(x_0^{(1)}, x_1^{(1)})$ and $(x_0^{(2)}, x_1^{(2)})$ intersect at $(x_t, t)$, the velocity field cannot simultaneously move up-right along $u_t^{(1)}$ and down-right along $u_t^{(2)}$. The best it can do under squared error is predict their **average**—pointing straight horizontally!
+
+:::: {.rf-figure}
+::: {data-rf-widget="crossing-paths"}
+:::
+
+::: {.rf-caption}
+**Figure 13:** **Why crossing pairs force trajectories to curve—and why single-step Euler extrapolation falls into the dead zone.** Two equally weighted pairs $(x_0^{(1)}, x_1^{(1)})$ and $(x_0^{(2)}, x_1^{(2)})$ cross at $(x_t, t)$ with conflicting velocities $u_t^{(1)}, u_t^{(2)}$ (blue). Because a deterministic ODE can only assign one velocity to $(x_t, t)$, the optimal $L^2$ predictor outputs their conditional expectation $v^*(x_t, t) = \frac{1}{2}(u_t^{(1)} + u_t^{(2)})$ (green). Advancing to $t = 1$ in a single remaining Euler step $\hat{x}_1 = x_t + (1 - t)\,v^*(x_t, t)$ lands at $\hat{x}_1 = \frac{1}{2}(x_1^{(1)} + x_1^{(2)})$ (crimson bullseye)—smack in the empty off-manifold dead zone between both valid targets. *Adjust the spread angle slider or toggle the 1-step landing preview.*
+:::
+::::
+
+Look at what happens at $t = 0$ under an independent coupling: because $X_1$ is independent of $X_0$,
+
+$$
+v^*(x_0, 0) = \mathbb{E}[X_1 - X_0 \mid X_0 = x_0] = \mathbb{E}[X_1] - x_0.
+$$
+
+Every single particle starts by rushing straight toward the **global mean** $\mathbb{E}[X_1]$ of the target distribution! Only later in $t \in (0, 1)$, as paths separate, does the velocity field turn sharply outward toward the individual modes (eyes and smile). That global-mean pinch at $t = 0$ is why 1-step Euler on standard Flow Matching collapses the entire distribution onto a single point at $\mathbb{E}[X_1]$.
+
+Statistical physics gives this exact dynamical turning point a precise name. **Raya and Ambrogioni** [@raya2023spontaneous] show that generative transport from noise to multimodal data undergoes **spontaneous symmetry breaking**, and **Biroli, Bonnaire, de Bortoli, and Mézard** [@biroli2024dynamical] formalize this transition as a critical **speciation time $t_S$**:
+
+- **Before speciation ($t < t_S$):** The velocity field pulls trajectories inward toward the unimodal mean—the "mean-pinch" regime visible near the start of Figures 9 and 17.
+- **At the speciation window ($t \approx t_S$):** The effective potential develops saddle separatrices, and trajectories spontaneously bifurcate toward distinct macroscopic modes (left eye vs. right eye vs. smile—or in robotics, *left* vs. *right* around an obstacle).
+- **After speciation ($t > t_S$):** Once particles commit to a basin, the local velocity field smooths out and guides them onto fine manifold detail.
+
+In our 2D smiley-face Flow Matching model, measuring the mean angular rotation rate of $v_{\text{FM}}(x_t, t)$ along particle trajectories directly reveals this speciation transition peaking right around **$t_S \approx 0.45$** (which you can watch live in Figure 17 below). It is also why large-scale rectified flow transformers like Stable Diffusion 3 [@esser2024scaling] concentrate training weight around mid-range timesteps via **logit-normal schedules**—putting maximum capacity right where symmetry breaking and mode commitment occur.
+
+::: {.rf-takeaway}
+**Key Takeaway (§3):** Independent couplings cross in space-time, forcing the optimal velocity field to average conflicting directions, pinch inward toward the global mean before speciation $t_S$, and bend sharply—so naive low-step Euler integration lands off-manifold.
+:::
+
+---
+
+## 4. Rectified Flows
+
+### 4.1 The Reflow Algorithm
+
+**Rectified Flow** [@liu2023flow] exploits a remarkable self-correcting property of ODEs to untangle couplings *without* solving an explicit optimal transport linear program.
+
+Even though our first Flow Matching model $v_{\theta_1}$ traces **curved** paths, it defines a **deterministic ODE** $\frac{dx}{dt} = v_{\theta_1}(x, t)$. By the Picard–Lindelöf uniqueness theorem for Lipschitz ODEs, **two distinct ODE trajectories can never cross at the same $(x, t)$!** Instead of crossing through the center and swapping sides, particles coming from the top-left bounce gently off the center and continue to the top-left target region, while particles from the bottom-right stay on the bottom-right.
+
+Therefore, denoting the time-$1$ flow map of $v_{\theta_1}$ by $\Phi_1^{(1)}(x_0) := \psi_1^{(1)}(x_0)$, simply simulating our trained 1-FM model forward from noise $x_0 \sim p_0$ to $\hat{x}_1 = \Phi_1^{(1)}(x_0)$ produces a brand-new **induced coupling** $(x_0, \hat{x}_1)$ whose pairs are **dramatically less tangled** than the original independent coupling—yet whose endpoints $\hat{x}_1$ still follow the exact same target distribution $p_1$!
+
+Now we simply **retrain** a fresh Flow Matching model on straight linear interpolations of this *induced* coupling. This iterative straightening procedure is called **Reflow**:
+
+:::: {.rf-algo-box}
+::: {.rf-algo-title}
+Algorithm 1: Rectified Flow (Iterative Reflow Procedure)
+:::
+
+::: {.rf-algo-body}
+**Input:** Source distribution $p_0$, target distribution $p_1$, generation count $K \ge 1$ ($K = 1$ is standard `1-FM` / `1-RF`; $K = 2, 3$ apply $1, 2$ Reflow passes).
+
+1. **Initialize Coupling ($k = 1$):** Set $\pi_1 = p_0 \otimes p_1$ by drawing independent pairs $(X_0^{(1)}, X_1^{(1)}) \sim p_0 \otimes p_1$.
+2. **For $k = 1, \dots, K$:**
+   - **Train Velocity Field $v_{\theta_k}$:** Minimize the linear Flow Matching loss on the current coupling $\pi_k$:
+
+     $$
+     \theta_k^* = \arg\min_\theta \;\mathbb{E}_{t \sim \mathcal{U}[0,1],\, (X_0, X_1) \sim \pi_k} \!\Big[\big\| v_\theta\big((1-t)X_0 + t X_1,\; t\big) - (X_1 - X_0) \big\|_2^2\Big].
+     $$
+
+   - **Generate Induced Coupling (if $k < K$):** Sample fresh noise $X_0^{(k+1)} \sim p_0$ and integrate the learned ODE $\frac{dZ_t}{dt} = v_{\theta_k^*}(Z_t, t)$ from $Z_0 = X_0^{(k+1)}$ at $t=0$ to $t=1$ (using a high-accuracy solver such as Heun/RK4) to obtain paired targets $X_1^{(k+1)} = \Phi_1^{(k)}(X_0^{(k+1)})$. Set $\pi_{k+1} = \mathrm{Law}(X_0^{(k+1)}, X_1^{(k+1)})$.
+3. **Return:** Final straightened velocity field $v_{\theta_K^*}$ (the $K$-Rectified Flow, after $K - 1$ Reflow passes).
+:::
+::::
+
+Watch the three-stage untangling happen live on our exact 2D dataset:
+
+:::: {.rf-figure}
+::: {data-rf-widget="induced-coupling"}
+:::
+
+::: {.rf-caption}
+**Figure 14:** **How Reflow untangles an independent coupling automatically.** Step through the three buttons: (1) we start with a tangled independent coupling (mean squared distance $1.584$); (2) flowing through the learned 1-FM ODE bends paths so they avoid crossing; (3) replacing those curved ODE trajectories with straight chords connecting each start $x_0$ to its flowed endpoint $\Phi_1^{(1)}(x_0)$ produces an almost crossing-free coupling with mean squared distance $0.199$—an **8.0× drop** that essentially matches the true population 2-Wasserstein OT floor $W_2^2(p_0, p_1) \approx 0.199$! *(Note: Figure 12's discrete 36-point OT score of $0.310$ is slightly higher only because matching two tiny independent 36-point draws incurs finite-sample empirical mismatch, whereas $\Phi_1^{(1)}$ pushes the 36 source points continuously.)*
+:::
+::::
+
+---
+
+### 4.2 Why It Works
+
+Liu, Gong, and Liu [@liu2023flow] proved three clean mathematical guarantees for Reflow that make it uniquely attractive for production systems:
+
+1. **Exact Marginal Preservation:** If $v_{\theta_k}$ accurately solves the continuity equation for $\pi_k$, then the induced endpoints $X_1^{(k+1)} = \Phi_1^{(k)}(X_0^{(k+1)})$ have the **exact same marginal distribution $p_1$** as the original data. Reflow changes *which* noise maps to *which* target—never the target distribution itself.
+2. **Monotone Reduction of Convex Transport Cost:** For *every* convex cost function $c: \mathbb{R}^d \to \mathbb{R}$ (including squared Euclidean distance $c(z) = \|z\|_2^2$), one step of Reflow provably does not increase transport cost:
+
+   $$
+   \mathbb{E}\!\left[c\!\left(X_1^{(k+1)} - X_0^{(k+1)}\right)\right] \le \mathbb{E}\!\left[c\!\left(X_1^{(k)} - X_0^{(k)}\right)\right].
+   $$
+
+   This follows by applying **Jensen's inequality twice on vectors**: first over time along the curved ODE trajectory $X_1^{(k+1)} - X_0^{(k+1)} = \int_0^1 v_{\theta_k^*}(Z_t^{(k)}, t)\,dt$, and second over the conditional expectation $v_{\theta_k^*}(X_t^{(k)}, t) = \mathbb{E}[X_1^{(k)} - X_0^{(k)} \mid X_t^{(k)}]$ across crossing chords (using $\mathrm{Law}(Z_t^{(k)}) = \mathrm{Law}(X_t^{(k)})$). Whenever $c$ is *strictly* convex (such as $\|z\|_2^2$) and trajectories bend or chords cross, the new straight chord $X_1^{(k+1)} - X_0^{(k+1)}$ achieves strictly lower expected cost!
+3. **Asymptotic Straightness ($\min_{j \le k} S(Z^{(j)}) \to 0$) and Convergence Guarantees:** Denoting the $k$-th learned ODE trajectory by $Z_t^{(k)}$ ($\dot{Z}_t^{(k)} = v_{\theta_k^*}(Z_t^{(k)}, t)$ from $Z_0^{(k)} \sim p_0$ to $Z_1^{(k)} = \Phi_1^{(k)}(Z_0^{(k)})$) and measuring deviation from constant-speed straightness via
+
+   $$
+   S(Z^{(k)}) = \int_0^1 \mathbb{E}\!\left[\big\| (Z_1^{(k)} - Z_0^{(k)}) - \dot{Z}_t^{(k)} \big\|_2^2\right] dt,
+   $$
+
+   telescoping the squared-distance drops across $k$ Reflow rounds guarantees $\min_{1 \le j \le k} S(Z^{(j)}) = \mathcal{O}(1/k) \to 0$. Subsequent theory by **Lee, Kim, and Ye** [@lee2023minimizing] formalized how directly minimizing trajectory curvature bounds ODE discretization error in proportion to transport displacement, while **Bansal, Roy, Rinaldo, and Sarkar** [@bansal2024convergence] established non-asymptotic Wasserstein convergence and straightness guarantees for Rectified Flow—clarifying both how quickly Reflow straightens paths and how numerical solver errors can accumulate if too many noisy reflow rounds are chained carelessly. In our 2D example, a single reflow pass (**2-RF**) already eliminates over 99% of $S(Z)$; a second pass (**3-RF**) drives trajectories to near-perfect Euclidean straightness.
+
+::: {.callout-note}
+## Beyond Idealized ODEs: Two Subtle Practical Traps in Learned Velocity Fields
+
+When deploying neural flow fields in high dimensions—whether before or after Reflow—two geometric nuances highlighted by recent 2025 research matter in practice:
+
+1. **Boundary Condition Violations at $t = 0$ and $t = 1$:** Under any coupling $\pi$, the exact optimal velocity field obeys endpoint identities $v^*(x_0, 0) = \mathbb{E}[X_1 \mid X_0 = x_0] - x_0$ and $v^*(x_1, 1) = x_1 - \mathbb{E}[X_0 \mid X_1 = x_1]$—which for standard independent couplings (`1-FM` / `1-RF`, $X_0 \perp X_1$) simplify directly to $v^*(x_0, 0) = \mathbb{E}[X_1] - x_0$ and $v^*(x_1, 1) = x_1 - \mathbb{E}[X_0]$. **Hu et al.** [@hu2025improving] showed that unconstrained neural networks $v_\theta(x, t)$ routinely violate these exact boundary conditions, amplifying drift at the start and end of integration unless enforced structurally.
+2. **Off-Manifold Tubular Drift:** **Saini, Gupta, and Bovik** (*Rectified-CFG++*, [@saini2025rectifiedcfg]) demonstrated that naive linear velocity extrapolation or aggressive guidance can push samples *outside* the learned tubular flow neighborhood $\mathcal{M}_t$, where neural velocity predictions extrapolate erratically—motivating geometry-aware predictor-corrector steps that keep trajectories confined to the data tube.
+:::
+
+---
+
+### 4.3 Side-by-Side Comparisons
+
+Let's inspect the empirical difference between our trained **1-FM (Flow Matching)** model and our **Rectified Flow (Reflow)** model across trajectories, Euler step budgets, and time-varying vector fields.
+
+| Metric (1,000 Held-Out Samples) | Standard Flow Matching (`1-FM`) | 1st Reflow (`2-RF`) | 2nd Reflow (`3-RF`) | Improvement (`1-FM → 3-RF`) |
+|---|---:|---:|---:|---:|
+| **Mean Arc / Chord Ratio** (1.00 = perfectly straight) | `2.2133×` | `1.0009×` | `1.0004×` | **Nearly perfectly linear** |
+| **Curvature Energy $S(Z)$** | `0.3511` | `0.0002` | `0.0001` | **> 3,500× lower** |
+| **1-Step Euler $L_2$ Error** (vs. 40-step ODE) | `0.8624` | `0.0263` | `0.0184` | **46.9× lower** |
+| **4-Step Euler $L_2$ Error** (vs. 40-step ODE) | `0.0927` | `0.0071` | `0.0054` | **17.2× lower** |
+
+First, compare the superimposed 2D trajectories launched from **identical** starting points $x_0$:
+
+:::: {.rf-figure}
+::: {data-rf-widget="fm-vs-rf-trajectories"}
+:::
+
+::: {.rf-caption}
+**Figure 15:** **Superimposed trajectory straightness: Flow Matching (left) vs. Rectified Flow (right).** Starting from identical noise coordinates $x_0$, 1-FM sweeps inward and hooks sharply around empty space, whereas Rectified Flow travels along straight line segments directly to the eyes and smile. *Tap anywhere in either panel to fire matched pairs simultaneously.*
+:::
+::::
+
+Next, test the real payoff—**inference speed under tiny Euler step budgets**, plus the training-free **Warm Start** shortcut we explore in Section 5.2. Toggle $N$ between `1`, `2`, `4`, `8`, `16`, and `32` below, and switch between **Cold Start ($t_0 = 0$)** and **Warm Start ($t_0 = 0.60 > t_S$)**. All 320 particles are integrated **live in your browser** through the actual trained MLP weights:
+
+:::: {.rf-figure}
+::: {data-rf-widget="euler-step-comparison"}
+:::
+
+::: {.rf-caption}
+**Figure 16:** **Live Euler step comparison across $N \in \{1, 2, 4, 8, 16, 32\}$ with a Cold Start ($t_0 = 0$) vs. Marginal-Aligned Warm Start ($t_0 = 0.60 > t_S$) toggle.** Under a *Cold Start* at $N = 1$ on these 320 live particles, Flow Matching collapses completely to the mean $\mathbb{E}[X_1]$ near the origin (badge error $0.877$), whereas Rectified Flow reconstructs a crisp smiley face in a single step (error $0.018$). Now click **Warm Start ($t_0 = 0.60 > t_S$)**: by initializing from a rough mode-committed prior re-noised to the exact marginal past speciation time $t_S \approx 0.45$ (simulating the previous-chunk warm start of MAWS [@maws2026onestep]), even standard 1-FM skips the mean-pinch collapse and cuts its 1-step error by nearly **8×** (down to $0.111$)!
+:::
+::::
+
+Finally, look directly inside the learned neural vector fields $v_{\text{FM}}(x, t)$ and $v_{\text{RF}}(x, t)$ as time sweeps from $t = 0$ to $t = 1$, watching the dynamical regime timeline along the bottom:
+
+:::: {.rf-figure}
+::: {data-rf-widget="vector-field-comparison"}
+:::
+
+::: {.rf-caption}
+**Figure 17:** **Animated time-varying velocity fields $v_{\text{FM}}(x, t)$ (left) vs. $v_{\text{RF}}(x, t)$ (right) with the dynamical speciation window highlighted.** Before speciation ($t < t_S$), the Flow Matching field pulls radially inward toward the origin; right inside the highlighted speciation band ($t \approx t_S \approx 0.45$, [@biroli2024dynamical; @raya2023spontaneous]), its arrows pivot sharply outward to carve out the two eyes and smile. By contrast, the Rectified Flow velocity field remains remarkably steady across all $t \in [0, 1]$—the geometric signature of near-zero acceleration ($x''(t) \approx 0$).
+:::
+::::
+
+#### How Does This Compare to Diffusion Models?
+
+Readers arriving from score-based diffusion (DDPM, DDIM, or Diffusion Policy) often ask how Flow Matching and Rectified Flows differ in practice. Under a Gaussian source $p_0 = \mathcal{N}(0, \sigma^2 I)$, Gaussian Flow Matching and Probability-Flow ODE Diffusion are mathematically reparameterizable into one another—yet linear interpolants, arbitrary non-Gaussian source flexibility, and Reflow straightening change both training simplicity and inference speed dramatically:
+
+| Dimension | Score-Based Diffusion (DDPM / SDE) | Standard Flow Matching (`1-FM`) | Rectified Flow (`2-RF` / `3-RF` via Reflow) |
+|---|---|---|---|
+| **Training Interpolation Path** | Curved VP ($\sqrt{\bar\alpha_\tau} x_1 + \sqrt{1-\bar\alpha_\tau}\varepsilon$) or VE ($x_1 + \sigma_\tau \varepsilon$) noising ($\varepsilon \sim \mathcal{N}(0,I)$, data $\to$ noise; reversed at sampling) | Straight linear interpolant $x_t = (1-t)x_0 + t x_1$ ($x_0 \to x_1$, noise $\to$ data) | Straight linear interpolant on **non-crossing induced coupling** $(x_0, \Phi_1(x_0))$ |
+| **Training Target** | Noise $\varepsilon$ or score $\nabla_x \log p_\tau(x)$ | Conditional velocity $u_t = x_1 - x_0$ | Conditional velocity $u_t = \Phi_1(x_0) - x_0$ |
+| **Inference Dynamics** | Reverse SDE or Probability-Flow ODE (curved) | Deterministic ODE $\dot{x}_t = v_\theta(x_t, t)$ (curved across crossings) | Deterministic ODE $\dot{x}_t = v_\theta(x_t, t)$ (nearly straight, $x''(t) \approx 0$) |
+| **Typical Solver Budget (NFE)** | 20–100 steps | 8–32 steps (or 1 step on unimodal / warm-started regimes) | **1–4 Euler steps** even on multimodal targets |
+| **Primary Trade-Off** | Rich diversity, slower sampling & schedule tuning | Simple simulation-free training, curved near speciation $t_S$ | Ultra-fast low-NFE sampling; requires extra reflow generation passes |
+
+::: {.rf-takeaway}
+**Key Takeaway (§4):** Because deterministic ODE trajectories cannot cross, integrating `1-FM` forward automatically produces an untangled coupling $(x_0, \Phi_1(x_0))$; retraining on its straight chords (Reflow) cuts curvature by orders of magnitude while preserving the exact target distribution $p_1$.
+:::
+
+---
+
+## 5. The Bigger Picture: VLAs, WAMs, Modern LLMs, and Open Frontiers
+
+Everything we just visualized in two dimensions—linear interpolants, conditional expectations, curved vs. straight ODEs, and low-NFE Euler integration—is no longer just a toy-dataset curiosity. It is rapidly becoming the **universal transport backbone** of modern generative AI and Physical AI:
+
+### 5.1 Where Rectified Flow Matching Powers Today's Frontier Models
+
+| Model Class | Representative Systems | What the Flow Transports ($x_0 \to x_1$) | Why Straight Trajectories Matter |
+|---|---|---|---|
+| **Vision-Language-Action (VLA) Policies** | $\pi_0$ / OpenPI [@black2024pi0], NVIDIA GR00T [@bjorck2025gr00t], SmolVLA [@shukor2025smolvla], FLOWER [@reuss2025flower] | Gaussian noise $\to$ continuous multi-step robot action chunks $a_{1:H} \in \mathbb{R}^{H \times d_a}$ conditioned on camera frames + language | Robot policies must represent **multimodal** grasps (left vs. right around an obstacle—where MSE regression averages into a collision!) while running at **20–50 Hz** in 1–10 ODE steps. |
+| **World Action Models (WAMs)** | Latent video & dynamics world models | Noise $\to$ future visual/physics latent states conditioned on current state & candidate action | Closed-loop model-predictive control (MPC) and simulation rollouts evaluate many candidate futures per second; curved 50-step diffusion makes interactive planning prohibitive, whereas straight rectified flows unlock real-time imagination. |
+| **High-Res Multimodal & Flow LLMs** | Stable Diffusion 3 / Flux [@esser2024scaling], Discrete & Continuous Flow LLMs [@gat2024discrete] | Noise / masked prior $\to$ high-res visual latents or parallel token sequences | Rectified flow transformers scale cleanly to billions of parameters and decouple generation latency from sequence length via few-step parallel refinement rather than strictly sequential token-by-token decoding. |
+
+### 5.2 When Is One Step Actually Enough? Unimodal Stretches, Bifurcations, and Warm Starts
+
+Looking at Figure 16, we might immediately ask: *if 1-step standard Flow Matching (`1-FM`) collapses to the mean on our 2D smiley face, why do production VLAs like $\pi_0$, GR00T, SmolVLA, and FLOWER [@reuss2025flower] often achieve strong performance using `1-FM` (without full Reflow) in just 4–10 steps—or sometimes even 1 step?*
+
+Recent empirical studies resolve this apparent paradox directly through the dynamical-regimes geometry we just visualized:
+
+1. **Conditioning collapses multimodality on smooth stretches:** Unlike unconditional generation from $\mathcal{N}(0, I)$ to a three-mode smiley face, a VLA action head is tightly conditioned on live RGB cameras, proprioception, and a language instruction. **Sujit, Nunziante, Dossa, and Arulkumaran** [@sujit2026onestep] empirically studied Euler integration in flow-matching policies and showed that on **smooth, unimodal motion segments** where the conditional action distribution has a single narrow peak, **a single Euler step is frequently enough**. Multi-step integration (or rectified straightening) becomes decisive specifically at **multimodal bifurcations**—such as choosing left vs. right around clutter or breaking symmetry at a grasp boundary—where 1-step `1-FM` averages modes across the saddle separatrix right into an obstacle!
+2. **Skipping past speciation with Marginal-Aligned Warm Starts (MAWS):** Instead of retraining a VLA with Reflow, **MAWS** [@maws2026onestep] exploits temporal continuity across consecutive control ticks: it shifts the previously predicted robot action chunk forward and re-noises it to match the exact training marginal $x_{t_0} = (1 - t_0)\varepsilon + t_0 \tilde{a}_{\text{prev}}$ at an intermediate time $t_0 > t_S$. By jumping cleanly past the curved mean-pinch and speciation window, MAWS accelerates VLA action heads to a **single denoising step** (reported up to **9.1× speedup** on benchmark action heads, with real-world gains depending on action horizon, VLM prefix caching, and hardware) while preserving baseline task success—an effect you can test directly with the **Warm Start** toggle in Figure 16!
+3. **Smoothing teleoperation jitter at test time:** Even with fast ODE solvers, VLAs trained on human teleoperation logs can inherit high-frequency demonstration jitter; **Action Coherence Guidance (ACG)** [@park2026acg] introduces a training-free test-time velocity contrast that steers flow sampling toward temporally coherent robot trajectories without retraining.
+
+You can test that exact unimodal-vs.-bifurcation transition directly in a 2D robot action workspace below:
+
+:::: {.rf-figure}
+::: {data-rf-widget="obstacle-bifurcation"}
+:::
+
+::: {.rf-caption}
+**Figure 18:** **Obstacle bifurcation in a 2D robot action space (exact closed-form bimodal flow model).** With a central obstacle creating two equally valid expert corridors (upper vs. lower arc), both **MSE Regression** and **1-Step Standard Flow Matching (`1-FM`)** average across the saddle separatrix and crash dead-center into the obstacle. Switching to **Rectified Flow (1-Step)** or **MAWS Warm Start ($t_0 = 0.72 > t_S$, 1-Step)** yields 0% collisions—and clicking **Open Space (Unimodal)** illustrates Sujit et al.'s finding [@sujit2026onestep] that 1-step `1-FM` succeeds cleanly once clutter multimodality disappears. *Click near the center obstacle to nudge it vertically.*
+:::
+::::
+
+### 5.3 The Wall Standard Flow Matching Hits—and How Reverse Flow Matching (RFM) Could Help
+
+Look back at the Conditional Flow Matching objective in Section 2.2:
+
+$$
+\mathcal{L}_{\text{CFM}}(\theta) = \mathbb{E}_{t,\; (x_0, x_1) \sim \pi} \Big[ \big\| v_\theta(x_t, t) - (x_1 - x_0) \big\|_2^2 \Big].
+$$
+
+Standard Flow Matching and Rectified Flow are extraordinarily effective when you **already possess a large dataset of expert target samples $x_1 \sim p_1$** (imitation learning, pretraining VLAs on teleoperation logs, or image/video pretraining).
+
+Now consider an open theoretical question at the frontier of online reinforcement learning, robotics, and verifier-guided generation:
+
+> **What happens when you do *not* have direct samples $x_1 \sim p_1$—only a reward function, critic, or energy potential $Q(x_1)$ defining an unnormalized target Boltzmann distribution $p^*(x_1) \propto \exp\!\big(Q(x_1)/\lambda\big)$ ($\lambda > 0$)?**
+
+In settings like online RL or novel physical environments, an agent encountering an unseen layout or tight kinematic constraint rarely comes with thousands of pre-recorded demonstrations for that exact scenario. Yet one may still have access to a scalar reward model, critic, or physics evaluator $Q(x_1)$ that can score candidate outputs without being able to sample from $p^*(x_1)$ directly.
+
+One intriguing theoretical direction proposed in recent literature is **Reverse Flow Matching (RFM)** [@li2026reverse]. Recall from Section 2.2 that under an independent coupling $(X_0, X_1) \sim p_0 \otimes p^*$ with linear interpolant $X_t = (1-t)X_0 + t X_1$, the optimal velocity field at any $t \in (0, 1)$ is $v^*(x_t, t) = \mathbb{E}[X_1 - X_0 \mid X_t = x_t]$. Algebraically, since $X_1 = \frac{X_t - (1-t)X_0}{t}$ implies $X_1 - X_0 = \frac{X_t - X_0}{t}$ (and the constant change-of-variables Jacobian $t^{-d}$ at fixed $(x_t, t)$ absorbs into the normalization over $x_0$), the optimal target velocity can be rewritten **purely in terms of a reverse posterior over the source noise $X_0$ given $X_t = x_t$**:
+
+$$
+v^*(x_t, t) = \frac{x_t - \mathbb{E}_{X_0 \sim q^*_{0\mid t}(\cdot \mid x_t)}[X_0]}{t}, \qquad q^*_{0\mid t}(x_0 \mid x_t) \propto_{x_0} p_0(x_0)\, \exp\!\left(\frac{1}{\lambda} Q\!\left(\frac{x_t - (1-t)x_0}{t}\right)\right).
+$$
+
+Conceptually, this reverse inferential perspective suggests a compelling hypothesis for future research:
+
+1. **No direct target samples required:** Rather than sampling $x_1 \sim p_1$ directly, one could look backward from an intermediate state $x_t$ to the tractable source prior $p_0(x_0)$, weighting candidate noise draws via the Boltzmann reverse posterior $q^*_{0\mid t}(x_0 \mid x_t)$.
+2. **Variance reduction via Stein operators:** In principle, pairing importance sampling with Langevin Stein control variates could unify value-based ($Q$) and gradient-based ($\nabla Q$) estimators into a single family of posterior-mean velocity targets.
+3. **Open scaling questions:** While early continuous-control studies are encouraging, whether reverse-posterior estimators remain numerically stable, sample-efficient, and practical at the scale of modern VLAs, WAMs, and high-dimensional generative models remains an unproven, active area of future research.
+
+We will leave that question open for now—and explore the geometry of **Reverse Flow Matching, Boltzmann reverse posteriors, and Langevin Stein estimators** interactively in **Part 2** of this series.
+
+---
+
+## Acknowledgements
+
+The interactive visual pedagogy and progression of Figures 1–17 in this 18-figure explainer were directly inspired by Alec Helbling's outstanding visual essay [*A Visual Introduction to Rectified Flows*](https://alechelbling.com/blog/rectified-flow/) [@helbling2025rectified], extended here with dynamical speciation regimes, warm-started robotic action-space bifurcations (Figure 18), and connections to VLAs, WAMs, and Reverse Flow Matching. All 2D Flow Matching (`1-FM`) and Rectified Flow (`2-RF`/`3-RF`) models, Sinkhorn Optimal Transport couplings, prose, and zero-dependency HTML5 Canvas visualizations in this publication were written and trained independently from scratch for the Tarfy Engineering Publication Series.
+
+## How to Cite
+
+If you find these interactive visualizations or explanations helpful in your research, teaching, or engineering work, you can cite this article as:
+
+```bibtex
+@misc{barbosa2026rectifiedflows,
+  title        = {A Visual Introduction to Rectified Flow Matching},
+  author       = {Barbosa, Renan Monteiro},
+  year         = {2026},
+  month        = nov,
+  institution  = {Tarfy Cybernetics and Bored Engineering},
+  howpublished = {Tarfy Engineering Publication Series (Interactive Visual Explainer)}
+}
+```
