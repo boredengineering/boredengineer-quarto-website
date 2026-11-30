@@ -18,6 +18,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ripgrep \
     ffmpeg \
     libmagick++-dev \
+    libuv1-dev \
+    cmake \
     python3 \
     python3-pip \
     python3-venv \
@@ -40,14 +42,21 @@ RUN mkdir -p -m 755 /etc/apt/keyrings \
     && apt-get update && apt-get install -y gh \
     && rm -rf /var/lib/apt/lists/*
 
-# Install Git LFS
-RUN git lfs install
+# Install Git LFS and mark extra mounted workspaces as safe git directories
+RUN git lfs install && \
+    git config --system --add safe.directory /workspaces/startup_business_development && \
+    git config --system --add safe.directory /workspaces/tarfy-website
 
-# Install Quarto CLI
-RUN QUARTO_VERSION=$(curl -s https://api.github.com/repos/quarto-dev/quarto-cli/releases/latest | grep -oP '"tag_name": "\K[^"]+') && \
-    wget -q https://github.com/quarto-dev/quarto-cli/releases/download/${QUARTO_VERSION}/quarto-${QUARTO_VERSION#v}-linux-amd64.deb && \
-    dpkg -i quarto-${QUARTO_VERSION#v}-linux-amd64.deb && \
-    rm quarto-${QUARTO_VERSION#v}-linux-amd64.deb
+# Install Quarto CLI (latest with fallback if GitHub API is rate-limited)
+ARG QUARTO_DEFAULT_VERSION="1.11.9"
+RUN QUARTO_TAG=$(curl -s https://api.github.com/repos/quarto-dev/quarto-cli/releases/latest | grep -oP '"tag_name": "\K[^"]+') ; \
+    if [ -z "$QUARTO_TAG" ]; then QUARTO_TAG="v${QUARTO_DEFAULT_VERSION}"; fi ; \
+    QUARTO_VER="${QUARTO_TAG#v}" && \
+    wget -q "https://github.com/quarto-dev/quarto-cli/releases/download/${QUARTO_TAG}/quarto-${QUARTO_VER}-linux-amd64.deb" -O quarto.deb && \
+    dpkg -i quarto.deb && \
+    rm -f quarto.deb && \
+    PANDOC_BIN=$(find /opt/quarto/bin -name pandoc -type f | head -n 1) && \
+    if [ -n "$PANDOC_BIN" ]; then ln -sf "$PANDOC_BIN" /usr/local/bin/pandoc; fi
 
 # Install global node packages (Claude Code + Playwright MCP)
 RUN npm install -g @anthropic-ai/claude-code @playwright/mcp
@@ -64,8 +73,9 @@ RUN curl -LsSf https://astral.sh/uv/install.sh | sh && \
 # Install Python packages
 RUN pip install --no-cache-dir jupyter ipykernel usd-core "huggingface_hub[cli]"
 
-# Install R packages needed for development
-RUN Rscript -e 'install.packages(c("languageserver", "renv"), repos="https://cloud.r-project.org")'
+# Install R packages needed for development and verify installation succeeded
+RUN Rscript -e 'install.packages(c("languageserver", "renv"), repos="https://cloud.r-project.org")' && \
+    Rscript --vanilla -e 'stopifnot(requireNamespace("languageserver", quietly = TRUE), requireNamespace("renv", quietly = TRUE))'
 
 # Install Hermes Agent
 RUN curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash -s -- --skip-setup --skip-browser
