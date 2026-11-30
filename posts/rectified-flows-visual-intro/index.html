@@ -1,0 +1,1701 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Renan Monteiro Barbosa">
+<meta name="dcterms.date" content="2026-11-24">
+<meta name="description" content="From curved transport paths to real-time VLAs, World Action Models, modern LLMs, and Reverse Flow Matching — an interactive 18-figure visual guide running live 2D neural ODE models in your browser.">
+
+<title>A Visual Introduction to Rectified Flow Matching – BoredEngineer</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../..//files/images/favicon.ico" rel="icon">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-464c469af65fd4f234d9866c9cca671e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-d28b267105034db7f123c43fdce3772f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-464c469af65fd4f234d9866c9cca671e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../styles.css">
+<link rel="stylesheet" href="rf-visuals.css">
+</head>
+
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top quarto-banner">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../../files/images/worker.png" alt="" class="navbar-logo light-content">
+    <img src="../../files/images/worker.png" alt="" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">BoredEngineer</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../blog.html"> 
+<span class="menu-text">Blog</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../sponsor.html"> 
+<span class="menu-text">Sponsor</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<header id="title-block-header" class="quarto-title-block default page-columns page-full">
+  <div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-body">
+      <h1 class="title">A Visual Introduction to Rectified Flow Matching</h1>
+                  <div>
+        <div class="description">
+          From curved transport paths to real-time VLAs, World Action Models, modern LLMs, and Reverse Flow Matching — an interactive 18-figure visual guide running live 2D neural ODE models in your browser.
+        </div>
+      </div>
+                          <div class="quarto-categories">
+                <div class="quarto-category">Physical-AI</div>
+                <div class="quarto-category">Generative-Models</div>
+                <div class="quarto-category">Flow-Matching</div>
+                <div class="quarto-category">Robotics</div>
+                <div class="quarto-category">VLA</div>
+                <div class="quarto-category">WAM</div>
+              </div>
+                  </div>
+  </div>
+    
+  <div class="quarto-title-meta-author">
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-heading">Affiliations</div>
+    
+      <div class="quarto-title-meta-contents">
+      <p class="author">Renan Monteiro Barbosa </p>
+    </div>
+    <div class="quarto-title-meta-contents">
+          <p class="affiliation">
+              Tarfy Cybernetics
+            </p>
+          <p class="affiliation">
+              Bored Engineering
+            </p>
+        </div>
+    </div>
+
+  <div class="quarto-title-meta">
+
+        
+      <div>
+      <div class="quarto-title-meta-heading">Published</div>
+      <div class="quarto-title-meta-contents">
+        <p class="date">November 24, 2026</p>
+      </div>
+    </div>
+    
+      
+    </div>
+    
+  
+  </header><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">1. Introduction</a></li>
+  <li><a href="#background" id="toc-background" class="nav-link" data-scroll-target="#background">2. Background</a>
+  <ul class="collapse">
+  <li><a href="#flow-based-generative-models" id="toc-flow-based-generative-models" class="nav-link" data-scroll-target="#flow-based-generative-models">2.1 Flow-Based Generative Models</a></li>
+  <li><a href="#flow-matching-conditional-flow-matching" id="toc-flow-matching-conditional-flow-matching" class="nav-link" data-scroll-target="#flow-matching-conditional-flow-matching">2.2 Flow Matching &amp; Conditional Flow Matching</a></li>
+  </ul></li>
+  <li><a href="#the-problem-why-naive-flow-matching-curves" id="toc-the-problem-why-naive-flow-matching-curves" class="nav-link" data-scroll-target="#the-problem-why-naive-flow-matching-curves">3. The Problem: Why Naive Flow Matching Curves</a>
+  <ul class="collapse">
+  <li><a href="#curvature-is-the-enemy-of-speed" id="toc-curvature-is-the-enemy-of-speed" class="nav-link" data-scroll-target="#curvature-is-the-enemy-of-speed">3.1 Curvature Is the Enemy of Speed</a></li>
+  <li><a href="#what-is-a-coupling" id="toc-what-is-a-coupling" class="nav-link" data-scroll-target="#what-is-a-coupling">3.2 What Is a Coupling?</a></li>
+  <li><a href="#paths-crossed-at-the-wrong-time" id="toc-paths-crossed-at-the-wrong-time" class="nav-link" data-scroll-target="#paths-crossed-at-the-wrong-time">3.3 Paths Crossed at the Wrong Time</a></li>
+  </ul></li>
+  <li><a href="#rectified-flows" id="toc-rectified-flows" class="nav-link" data-scroll-target="#rectified-flows">4. Rectified Flows</a>
+  <ul class="collapse">
+  <li><a href="#the-reflow-algorithm" id="toc-the-reflow-algorithm" class="nav-link" data-scroll-target="#the-reflow-algorithm">4.1 The Reflow Algorithm</a></li>
+  <li><a href="#why-it-works" id="toc-why-it-works" class="nav-link" data-scroll-target="#why-it-works">4.2 Why It Works</a></li>
+  <li><a href="#side-by-side-comparisons" id="toc-side-by-side-comparisons" class="nav-link" data-scroll-target="#side-by-side-comparisons">4.3 Side-by-Side Comparisons</a></li>
+  </ul></li>
+  <li><a href="#the-bigger-picture-vlas-wams-modern-llms-and-open-frontiers" id="toc-the-bigger-picture-vlas-wams-modern-llms-and-open-frontiers" class="nav-link" data-scroll-target="#the-bigger-picture-vlas-wams-modern-llms-and-open-frontiers">5. The Bigger Picture: VLAs, WAMs, Modern LLMs, and Open Frontiers</a>
+  <ul class="collapse">
+  <li><a href="#where-rectified-flow-matching-powers-todays-frontier-models" id="toc-where-rectified-flow-matching-powers-todays-frontier-models" class="nav-link" data-scroll-target="#where-rectified-flow-matching-powers-todays-frontier-models">5.1 Where Rectified Flow Matching Powers Today’s Frontier Models</a></li>
+  <li><a href="#when-is-one-step-actually-enough-unimodal-stretches-bifurcations-and-warm-starts" id="toc-when-is-one-step-actually-enough-unimodal-stretches-bifurcations-and-warm-starts" class="nav-link" data-scroll-target="#when-is-one-step-actually-enough-unimodal-stretches-bifurcations-and-warm-starts">5.2 When Is One Step Actually Enough? Unimodal Stretches, Bifurcations, and Warm Starts</a></li>
+  <li><a href="#the-wall-standard-flow-matching-hitsand-how-reverse-flow-matching-rfm-could-help" id="toc-the-wall-standard-flow-matching-hitsand-how-reverse-flow-matching-rfm-could-help" class="nav-link" data-scroll-target="#the-wall-standard-flow-matching-hitsand-how-reverse-flow-matching-rfm-could-help">5.3 The Wall Standard Flow Matching Hits—and How Reverse Flow Matching (RFM) Could Help</a></li>
+  </ul></li>
+  <li><a href="#acknowledgements" id="toc-acknowledgements" class="nav-link" data-scroll-target="#acknowledgements">Acknowledgements</a></li>
+  <li><a href="#how-to-cite" id="toc-how-to-cite" class="nav-link" data-scroll-target="#how-to-cite">How to Cite</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content quarto-banner-title-block" id="quarto-document-content" tabindex="-1">
+
+
+
+
+
+
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Series Context: Foundations of Modern Generative Transport
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Modern <strong>Vision-Language-Action (VLA)</strong> policies (<span class="math inline">\(\pi_0\)</span>, NVIDIA GR00T, SmolVLA), <strong>World Action Models (WAMs)</strong>, and emerging <strong>flow-based LLMs</strong> increasingly rely on <strong>Flow Matching</strong> and <strong>Rectified Flows</strong> to generate continuous actions, latent rollouts, and structured outputs in just a handful of steps.</p>
+<p>This interactive visual essay is <strong>Part 1</strong> of our foundational series on generative transport. Every animation below runs live in your browser from real trained 2D neural ODE models—building the geometric intuition needed to explore open research directions in <strong>Part 2</strong>, including <strong>Reverse Flow Matching (RFM)</strong>.</p>
+</div>
+</div>
+<section id="introduction" class="level2">
+<h2 class="anchored" data-anchor-id="introduction">1. Introduction</h2>
+<p>For the last decade, generative modeling lived under a painful speed–quality trade-off. Diffusion models and early continuous normalizing flows could learn extraordinarily rich, multimodal distributions—images, video frames, protein backbones, and continuous robot trajectories—but generating a single sample required stepping cautiously along a heavily curved trajectory through high-dimensional space, burning 30 to 100 sequential neural network evaluations.</p>
+<p>In offline image synthesis, waiting two seconds for 50 denoising steps is an inconvenience. In <strong>Physical AI</strong>, waiting two seconds is a collision. A bimanual manipulator running a <strong>Vision-Language-Action (VLA)</strong> policy like <span class="math inline">\(\pi_0\)</span><span class="citation" data-cites="black2024pi0"><sup>[<a href="#ref-black2024pi0" role="doc-biblioref">1</a>]</sup></span>, NVIDIA GR00T<span class="citation" data-cites="bjorck2025gr00t"><sup>[<a href="#ref-bjorck2025gr00t" role="doc-biblioref">2</a>]</sup></span>, or SmolVLA<span class="citation" data-cites="shukor2025smolvla"><sup>[<a href="#ref-shukor2025smolvla" role="doc-biblioref">3</a>]</sup></span> must synthesize multi-step continuous action chunks at 20–50 Hz. A <strong>World Action Model (WAM)</strong> simulating candidate futures inside a closed planning loop cannot afford 50 sequential forward passes per imagined rollout. And modern <strong>flow-based LLMs</strong> exploring parallel, non-autoregressive generation<span class="citation" data-cites="gat2024discrete"><sup>[<a href="#ref-gat2024discrete" role="doc-biblioref">4</a>]</sup></span> live or die by how few refinement steps it takes to transport noise into coherent tokens.</p>
+<p><strong>Rectified Flows</strong><span class="citation" data-cites="liu2023flow"><sup>[<a href="#ref-liu2023flow" role="doc-biblioref">5</a>]</sup></span>—closely unified with <strong>Flow Matching</strong><span class="citation" data-cites="lipman2023flow"><sup>[<a href="#ref-lipman2023flow" role="doc-biblioref">6</a>]</sup></span> and <strong>Stochastic Interpolants</strong><span class="citation" data-cites="albergo2023building"><sup>[<a href="#ref-albergo2023building" role="doc-biblioref">7</a>]</sup></span>—solve this latency wall with a remarkably simple geometric insight: <em>if you straighten the transport paths between noise and data, a cheap numerical solver can leap from noise to data in just one to four steps without losing accuracy.</em></p>
+<div class="rf-figure">
+<div data-rf-widget="hero-comparison">
+
+</div>
+<div class="rf-caption">
+<p><strong>Figure 1:</strong> <strong>A rectified flow model (right) learns nearly straight transport paths compared to a standard flow matching model (left).</strong> Both models transport the exact same 2D Gaussian source distribution <span class="math inline">\(p_0\)</span> onto the exact same target smiley-face manifold <span class="math inline">\(p_1\)</span>, yet standard flow matching bends sharply around empty regions while rectified flow moves almost linearly—cutting Euler discretization error by over 40× at a single step. <em>Click either panel to spawn matched trajectories live.</em></p>
+</div>
+</div>
+<p>In this post, we unpack <strong>Flow Matching</strong> and <strong>Rectified Flows</strong> from first principles using 18 live, interactive 2D visualizations. Rather than treating these ideas as abstract differential equations, we will watch real neural velocity fields bend, cross, untangle, and straighten—and conclude by showing how these exact geometric primitives generalize to <strong>VLAs, WAMs, modern LLMs</strong>, and <strong>Reverse Flow Matching (RFM)</strong><span class="citation" data-cites="li2026reverse"><sup>[<a href="#ref-li2026reverse" role="doc-biblioref">8</a>]</sup></span>.</p>
+<div class="rf-roadmap">
+<div class="rf-roadmap-title">
+<p>How to Read This Visual Guide</p>
+</div>
+<ul>
+<li><strong>Part I (§2 — The Mechanics):</strong> How continuous flows transport noise into structured data, and why Conditional Flow Matching trains without running an ODE solver.</li>
+<li><strong>Part II (§3 — The Curvature Trap):</strong> Why random couplings cross, trigger <em>spontaneous symmetry breaking</em> at speciation time <span class="math inline">\(t_S\)</span>, and cause 1-step Euler solvers to collapse into off-manifold dead zones.</li>
+<li><strong>Part III (§4–5 — Straightening &amp; Real-World AI):</strong> How Reflow untangles paths for 1–4 step generation, when a single step is already enough in robotics (unimodal stretches &amp; MAWS warm starts), and where open research like Reverse Flow Matching begins.</li>
+</ul>
+</div>
+<hr>
+</section>
+<section id="background" class="level2">
+<h2 class="anchored" data-anchor-id="background">2. Background</h2>
+<section id="flow-based-generative-models" class="level3">
+<h3 class="anchored" data-anchor-id="flow-based-generative-models">2.1 Flow-Based Generative Models</h3>
+<p>A generative model’s job is straightforward to state: given samples from a complex, unknown target data distribution <span class="math inline">\(p_1\)</span> (say, valid 7-DoF robot grasp trajectories or our 2D smiley-face manifold), learn a fast procedure that transforms easy-to-sample noise <span class="math inline">\(x_0 \sim p_0 = \mathcal{N}(0, \sigma^2 I)\)</span> into realistic target samples <span class="math inline">\(x_1 \sim p_1\)</span>.</p>
+<p>Flow-based models—specifically <strong>Continuous Normalizing Flows (CNFs)</strong><span class="citation" data-cites="chen2018neural"><sup>[<a href="#ref-chen2018neural" role="doc-biblioref">9</a>]</sup></span>—perform this transformation continuously over a pseudo-time variable <span class="math inline">\(t \in [0, 1]\)</span>. Instead of teleporting <span class="math inline">\(x_0\)</span> straight to <span class="math inline">\(x_1\)</span> in a single black-box map, a neural network parameterizes a time-dependent <strong>velocity field</strong> <span class="math inline">\(v_\theta(x, t) \in \mathbb{R}^d\)</span> that tells every point <span class="math inline">\(x\)</span> which direction and how fast to move at instant <span class="math inline">\(t\)</span>:</p>
+<p><span class="math display">\[
+\frac{d x_t}{dt} = v_\theta(x_t, t), \qquad x_0 \sim p_0.
+\]</span></p>
+<div class="rf-figure">
+<div data-rf-widget="fm-curved-flow">
+
+</div>
+<div class="rf-caption">
+<p><strong>Figure 2:</strong> <strong>A flow matching model transforms simple Gaussian noise <span class="math inline">\(p_0\)</span> into a structured 2D manifold <span class="math inline">\(p_1\)</span> along curved trajectories.</strong> Notice how particles starting on the periphery first sweep inward toward the center before flaring outward onto the eyes and smile arc. <em>Tap anywhere near <span class="math inline">\(p_0\)</span> on the left to integrate a live trajectory from that point.</em></p>
+</div>
+</div>
+<p>As every particle <span class="math inline">\(x_0 \sim p_0\)</span> follows the flow map <span class="math inline">\(\psi_t(x_0)\)</span> defined by the ODE above, the entire probability distribution evolves smoothly along a <strong>probability path</strong> <span class="math inline">\(p_t(x)\)</span> interpolating between <span class="math inline">\(p_0\)</span> at <span class="math inline">\(t=0\)</span> and <span class="math inline">\(p_1\)</span> at <span class="math inline">\(t=1\)</span>. Formally, <span class="math inline">\(p_t\)</span> and <span class="math inline">\(v_\theta\)</span> are coupled by the <strong>continuity equation</strong> (conservation of probability mass):</p>
+<p><span class="math display">\[
+\frac{\partial p_t(x)}{\partial t} + \nabla \cdot \big(p_t(x)\, v_\theta(x, t)\big) = 0.
+\]</span></p>
+<div class="rf-figure">
+<div data-rf-widget="probability-path">
+
+</div>
+<div class="rf-caption">
+<p><strong>Figure 3:</strong> <strong>The probability path <span class="math inline">\(p_t(x)\)</span> of a continuous normalizing flow.</strong> Scrub <span class="math inline">\(t\)</span> from <span class="math inline">\(0\)</span> to <span class="math inline">\(1\)</span> to watch probability density continuously split from a single unimodal Gaussian cloud into three disconnected modes (two eyes and a curved smile), guided by the overlaid sample trajectories <span class="math inline">\(\psi_t(x_0)\)</span>.</p>
+</div>
+</div>
+<p>Zooming in on a single sample makes the ODE mechanics concrete. At every instant <span class="math inline">\(t\)</span>, our neural network evaluates the instantaneous tangent vector <span class="math inline">\(v_\theta(x_t, t)\)</span> at the particle’s current location <span class="math inline">\(x_t\)</span>:</p>
+<div class="rf-figure">
+<div data-rf-widget="single-trajectory">
+
+</div>
+<div class="rf-caption">
+<p><strong>Figure 4:</strong> <strong>A single sample trajectory <span class="math inline">\(\psi_t(x_0)\)</span> with its instantaneous velocity vector <span class="math inline">\(v_\theta(x_t, t)\)</span> (green arrow).</strong> Watch how the direction and magnitude of the green tangent arrow rotate substantially mid-flight as the particle navigates around empty space. <em>Tap anywhere in <span class="math inline">\(p_0\)</span> to launch a new sample.</em></p>
+</div>
+</div>
+<p>In practice, we cannot integrate a neural ODE analytically. Instead, we discretize <span class="math inline">\(t \in [0, 1]\)</span> into <span class="math inline">\(N\)</span> small intervals of width <span class="math inline">\(\Delta t = 1/N\)</span> and step forward using a numerical integrator—most commonly the <strong>Forward Euler method</strong>:</p>
+<p><span class="math display">\[
+x_{t + \Delta t} = x_t + \Delta t \cdot v_\theta(x_t, t).
+\]</span></p>
+<p>Each step costs one full forward pass through the neural network (often measured as <strong>NFE</strong>—<em>Number of Function Evaluations</em>).</p>
+<div class="rf-figure">
+<div data-rf-widget="euler-integration">
+
+</div>
+<div class="rf-caption">
+<p><strong>Figure 5:</strong> <strong>Discrete Euler integration through a learned time-dependent velocity field.</strong> Each orange arrow advances <span class="math inline">\(x_t\)</span> linearly along <span class="math inline">\(v_\theta(x_t, t)\)</span> for duration <span class="math inline">\(\Delta t = 1/N\)</span>. Drag the step slider down from <span class="math inline">\(N = 16\)</span> to <span class="math inline">\(N = 2\)</span> to watch the discrete approximation overshoot the dashed reference ODE curve and accumulate endpoint error (red).</p>
+</div>
+</div>
+<hr>
+</section>
+<section id="flow-matching-conditional-flow-matching" class="level3">
+<h3 class="anchored" data-anchor-id="flow-matching-conditional-flow-matching">2.2 Flow Matching &amp; Conditional Flow Matching</h3>
+<p>Early Continuous Normalizing Flows were notoriously slow to train because they required simulating the ODE <em>during training</em> and backpropagating through the solver via maximum likelihood. <strong>Flow Matching</strong><span class="citation" data-cites="lipman2023flow"><sup>[<a href="#ref-lipman2023flow" role="doc-biblioref">6</a>]</sup></span> eliminates simulation from training entirely by posing a direct regression problem: if we knew a ground-truth marginal velocity field <span class="math inline">\(u_t(x)\)</span> that generates the target probability path <span class="math inline">\(p_t\)</span>, we could simply minimize squared error:</p>
+<p><span class="math display">\[
+\mathcal{L}_{\text{FM}}(\theta) = \mathbb{E}_{t \sim \mathcal{U}[0,1],\; x \sim p_t} \Big[ \big\| v_\theta(x, t) - u_t(x) \big\|_2^2 \Big].
+\]</span></p>
+<p>There is an obvious catch: <strong>we do not know the marginal velocity field <span class="math inline">\(u_t(x)\)</span> or marginal density <span class="math inline">\(p_t(x)\)</span> in closed form!</strong></p>
+<p>The breakthrough of <strong>Conditional Flow Matching (CFM)</strong> is to build <span class="math inline">\(p_t\)</span> as a mixture of trivial <strong>conditional paths</strong> between individual pairs <span class="math inline">\((x_0, x_1)\)</span>. The cleanest choice—and the foundation of rectified flows—is <strong>linear interpolation</strong>:</p>
+<p><span class="math display">\[
+x_t = (1 - t)\, x_0 + t\, x_1, \qquad u_t(x_t \mid x_0, x_1) = \frac{d x_t}{dt} = x_1 - x_0.
+\]</span></p>
+<div class="rf-figure">
+<div data-rf-widget="linear-interpolation">
+
+</div>
+<div class="rf-caption">
+<p><strong>Figure 6:</strong> <strong>Linear interpolation between a single source point <span class="math inline">\(x_0\)</span> and target point <span class="math inline">\(x_1\)</span>.</strong> Along this conditional straight line, the target velocity <span class="math inline">\(u_t = x_1 - x_0\)</span> is completely constant in time. <em>Click either side of the canvas to reposition <span class="math inline">\(x_0\)</span> or <span class="math inline">\(x_1\)</span>.</em></p>
+</div>
+</div>
+<p>If we freeze a single target point <span class="math inline">\(x_1\)</span>, its conditional velocity field <span class="math inline">\(u_t(x \mid x_1) = \frac{x_1 - x}{1 - t}\)</span> (for <span class="math inline">\(t \in [0, 1)\)</span>) is utterly simple: every point in space just has an arrow pointing straight at <span class="math inline">\(x_1\)</span>:</p>
+<div class="rf-figure">
+<div data-rf-widget="conditional-field">
+
+</div>
+<div class="rf-caption">
+<p><strong>Figure 7:</strong> <strong>The conditional velocity field <span class="math inline">\(u_t(x \mid x_1) = \frac{x_1 - x}{1 - t}\)</span> for a fixed target point <span class="math inline">\(x_1\)</span> (direction snapshot at fixed <span class="math inline">\(t &lt; 1\)</span>).</strong> Every arrow points radially toward <span class="math inline">\(x_1\)</span>, with magnitude proportional to <span class="math inline">\(\|x_1 - x\| / (1 - t)\)</span>. <em>Click anywhere on the canvas to relocate <span class="math inline">\(x_1\)</span> and watch the entire conditional field re-orient immediately.</em></p>
+</div>
+</div>
+<p>Now replace the intractable marginal target <span class="math inline">\(u_t(x)\)</span> with the trivial conditional target <span class="math inline">\(u_t(x_t \mid x_0, x_1) = x_1 - x_0\)</span> to form the <strong>Conditional Flow Matching objective</strong>:</p>
+<p><span class="math display">\[
+\mathcal{L}_{\text{CFM}}(\theta) = \mathbb{E}_{t \sim \mathcal{U}[0,1],\; (x_0, x_1) \sim \pi} \Big[ \big\| v_\theta(x_t, t) - (x_1 - x_0) \big\|_2^2 \Big], \qquad x_t = (1-t)x_0 + t x_1.
+\]</span></p>
+<div class="rf-figure">
+<div data-rf-widget="cfm-objective">
+
+</div>
+<div class="rf-caption">
+<p><strong>Figure 8:</strong> <strong>The Conditional Flow Matching training signal.</strong> At each sampled pair <span class="math inline">\((x_0, x_1)\)</span> and time <span class="math inline">\(t\)</span>, we evaluate the network <span class="math inline">\(v_\theta(x_t, t)\)</span> (orange) and regress it toward the constant conditional velocity <span class="math inline">\(u_t = x_1 - x_0\)</span> (blue), minimizing the squared residual (red dashed segment). Crucially, <span class="math inline">\(v_\theta\)</span> only observes <span class="math inline">\((x_t, t)\)</span>—never <span class="math inline">\(x_1\)</span> directly.</p>
+</div>
+</div>
+<p>Why does regressing against noisy per-pair vectors <span class="math inline">\(x_1 - x_0\)</span> recover the exact marginal velocity field <span class="math inline">\(u_t(x)\)</span>? By the <strong>conditional <span class="math inline">\(L^2\)</span> Pythagorean projection identity</strong> (the same mathematical fact that makes least squares return the conditional expectation), the CFM and FM objectives differ only by a constant independent of <span class="math inline">\(\theta\)</span>:</p>
+<p><span class="math display">\[
+\nabla_\theta \mathcal{L}_{\text{CFM}}(\theta) = \nabla_\theta \mathcal{L}_{\text{FM}}(\theta),
+\]</span></p>
+<p>and the unique global minimizer at every point <span class="math inline">\((x, t)\)</span> is the <strong>conditional expectation</strong> of the pairwise velocities passing through <span class="math inline">\(x\)</span> at time <span class="math inline">\(t\)</span>:</p>
+<p><span class="math display">\[
+v^*(x, t) = \mathbb{E}_{(X_0, X_1) \sim \pi}\!\Big[\, X_1 - X_0 \;\Big|\; X_t = x \,\Big].
+\]</span></p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Remember This Equation—It Is the Key to Everything That Follows
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The conditional expectation <span class="math inline">\(v^*(x, t) = \mathbb{E}[X_1 - X_0 \mid X_t = x]\)</span> explains <strong>both</strong>:</p>
+<ol type="1">
+<li>Why standard Flow Matching produces <strong>curved</strong> trajectories (Section 3.3), and</li>
+<li>How <strong>Reverse Flow Matching (RFM)</strong> explores training flow policies <em>without</em> target data samples by inferring the posterior distribution over <span class="math inline">\(X_0\)</span> given <span class="math inline">\(X_t\)</span> (Section 5.3).</li>
+</ol>
+</div>
+</div>
+<div class="rf-takeaway">
+<p><strong>Key Takeaway (§2):</strong> Conditional Flow Matching eliminates ODE simulation during training by regressing onto trivial straight per-pair velocities <span class="math inline">\(x_1 - x_0\)</span>—yet still recovers the exact marginal conditional-expectation field <span class="math inline">\(v^*(x, t) = \mathbb{E}[X_1 - X_0 \mid X_t = x]\)</span>.</p>
+</div>
+<hr>
+</section>
+</section>
+<section id="the-problem-why-naive-flow-matching-curves" class="level2">
+<h2 class="anchored" data-anchor-id="the-problem-why-naive-flow-matching-curves">3. The Problem: Why Naive Flow Matching Curves</h2>
+<p>Wait a second. We trained our neural network exclusively on <strong>straight</strong> linear interpolations <span class="math inline">\(x_t = (1 - t)x_0 + t x_1\)</span> with constant velocities <span class="math inline">\(x_1 - x_0\)</span>. So why, when we actually integrate the trained Flow Matching model at inference time, do its trajectories curve sharply?!</p>
+<p>Let’s remove the horizontal time shift and superimpose the 2D trajectories directly on top of <span class="math inline">\(p_0\)</span> and <span class="math inline">\(p_1\)</span> to see the bending starkly:</p>
+<div class="rf-figure">
+<div data-rf-widget="superimposed-curvature">
+
+</div>
+<div class="rf-caption">
+<p><strong>Figure 9:</strong> <strong>Superimposed 2D view of Flow Matching trajectories.</strong> Without horizontal time unrolling, the severe bending of standard 1-FM is unmistakable: trajectories sweep inward toward the origin (mean arc-to-chord ratio <strong>2.21×</strong>), execute sharp J-turns around empty regions, and then hook outward onto the eyes and smile. <em>Tap anywhere to trace live paths.</em></p>
+</div>
+</div>
+<section id="curvature-is-the-enemy-of-speed" class="level3">
+<h3 class="anchored" data-anchor-id="curvature-is-the-enemy-of-speed">3.1 Curvature Is the Enemy of Speed</h3>
+<p>Why does curvature matter so much in practice? Look at the local truncation error of Forward Euler over a single step of size <span class="math inline">\(\Delta t\)</span>. By Taylor’s theorem:</p>
+<p><span class="math display">\[
+x(t + \Delta t) = x(t) + \Delta t\, x'(t) + \frac{\Delta t^2}{2}\, x''(t) + \mathcal{O}(\Delta t^3).
+\]</span></p>
+<p>Forward Euler captures only the first two terms. Its truncation error is governed directly by the <strong>second derivative</strong> (trajectory acceleration, driven by path bending and speed changes) <span class="math inline">\(\|x''(t)\|\)</span>:</p>
+<ul>
+<li>When a trajectory <strong>bends or accelerates sharply</strong> (<span class="math inline">\(\|x''(t)\| \gg 0\)</span>), Euler must take tiny steps (<span class="math inline">\(\Delta t \ll 1\)</span>, i.e., large <span class="math inline">\(N\)</span>) to stay on the manifold.</li>
+<li>When a trajectory moves <strong>straight at constant velocity</strong> (<span class="math inline">\(x''(t) \equiv 0\)</span>), all higher-order Taylor terms vanish identically—meaning <strong>a single Euler step (<span class="math inline">\(N = 1\)</span>) is exact!</strong></li>
+</ul>
+<div class="rf-figure">
+<div data-rf-widget="curvature-vs-euler">
+
+</div>
+<div class="rf-caption">
+<p><strong>Figure 10:</strong> <strong>Curvature directly controls Euler discretization error.</strong> Comparing a high-curvature trajectory (left) against a near-straight trajectory (right) under identical step budgets <span class="math inline">\(N\)</span>. Drag <span class="math inline">\(N\)</span> down to 1–4 steps: the high-curvature Euler rollout diverges dramatically from ground truth, whereas the near-straight path stays accurate even at <span class="math inline">\(N = 1\)</span>.</p>
+</div>
+</div>
+<p>In robotics and foundation models, every Euler step is a full forward pass through a multi-billion-parameter Vision-Language-Action transformer or World Action Model. Cutting <span class="math inline">\(N\)</span> from 32 steps down to 1–4 steps is not a minor optimization—it is an <strong>8× to 32× wall-clock speedup</strong>, the difference between a sluggish 3 Hz demo and a reactive 50 Hz closed-loop controller.</p>
+<hr>
+</section>
+<section id="what-is-a-coupling" class="level3">
+<h3 class="anchored" data-anchor-id="what-is-a-coupling">3.2 What Is a Coupling?</h3>
+<p>To understand <em>why</em> trajectories curve, we have to inspect the joint distribution <span class="math inline">\(\pi(x_0, x_1)\)</span> used during training—known in optimal transport as a <strong>coupling</strong> of <span class="math inline">\(p_0\)</span> and <span class="math inline">\(p_1\)</span> (a joint distribution whose marginals are <span class="math inline">\(p_0\)</span> and <span class="math inline">\(p_1\)</span>).</p>
+<p>In standard Flow Matching, we sample <span class="math inline">\(x_0 \sim p_0\)</span> and <span class="math inline">\(x_1 \sim p_1\)</span> completely independently:</p>
+<p><span class="math display">\[
+\pi_{\text{ind}}(x_0, x_1) = p_0(x_0)\, p_1(x_1).
+\]</span></p>
+<p>Under an <strong>independent coupling</strong>, a noise point on the far left of <span class="math inline">\(p_0\)</span> is just as likely to be paired with the far-right eye as with the left eye. The straight chords connecting all pairs form a dense, tangled web crossing right through the middle of space:</p>
+<div class="rf-figure">
+<div data-rf-widget="independent-coupling">
+
+</div>
+<div class="rf-caption">
+<p><strong>Figure 11:</strong> <strong>An independent coupling <span class="math inline">\(\pi_{\text{ind}} = p_0 \otimes p_1\)</span>.</strong> Random pairing creates massive path tangling and high average squared transport distance (<span class="math inline">\(\mathbb{E}\|x_1 - x_0\|_2^2 \approx 1.584\)</span>). <em>Hover over any point to inspect its random partner, or resample a new random pairing.</em></p>
+</div>
+</div>
+<p>Contrast that with an <strong>Optimal Transport (OT) coupling</strong> <span class="math inline">\(\pi_{\text{OT}}\)</span>—the joint distribution minimizing total squared transport cost <span class="math inline">\(\mathbb{E}_{(x_0, x_1)\sim\pi}[\|x_1 - x_0\|_2^2]\)</span>. Using the <strong>Sinkhorn-Knopp algorithm</strong><span class="citation" data-cites="cuturi2013sinkhorn"><sup>[<a href="#ref-cuturi2013sinkhorn" role="doc-biblioref">10</a>]</sup></span> on the <em>exact same</em> 36 source and target points, the tangled web collapses into clean, parallel, non-crossing segments:</p>
+<div class="rf-figure">
+<div data-rf-widget="ot-coupling">
+
+</div>
+<div class="rf-caption">
+<p><strong>Figure 12:</strong> <strong>An Optimal Transport coupling computed via Sinkhorn-Knopp on the exact same points as Figure 11.</strong> Mean squared transport distance plummets by <strong>5.1×</strong> (from <span class="math inline">\(1.584\)</span> down to <span class="math inline">\(0.310\)</span>), and almost every crossing vanishes. <em>Hover over any point to trace its OT partner.</em></p>
+</div>
+</div>
+<p>If Optimal Transport eliminates crossings so cleanly, why don’t we just run Sinkhorn OT on every training batch? Minibatch OT<span class="citation" data-cites="tong2024improving"><sup>[<a href="#ref-tong2024improving" role="doc-biblioref">11</a>]</sup></span> helps in low dimensions, but exact OT scales cubically/quadratically with batch size and suffers from the curse of dimensionality: in high-dimensional action chunks or image/LLM latents, a minibatch of 256 random samples is far too sparse to approximate the true population OT plan. We need a scalable way to untangle couplings in <em>any</em> dimension.</p>
+<hr>
+</section>
+<section id="paths-crossed-at-the-wrong-time" class="level3">
+<h3 class="anchored" data-anchor-id="paths-crossed-at-the-wrong-time">3.3 Paths Crossed at the Wrong Time</h3>
+<p>Now put two facts together:</p>
+<ol type="1">
+<li>Under an independent coupling, linear interpolation chords <strong>cross each other</strong> at intermediate points <span class="math inline">\((x_t, t)\)</span>.</li>
+<li>The optimal <span class="math inline">\(L^2\)</span> velocity field <span class="math inline">\(v^*(x_t, t) = \mathbb{E}[X_1 - X_0 \mid X_t = x_t]\)</span> must output a <strong>single deterministic vector</strong> at <span class="math inline">\((x_t, t)\)</span>.</li>
+</ol>
+<p>When two paths <span class="math inline">\((x_0^{(1)}, x_1^{(1)})\)</span> and <span class="math inline">\((x_0^{(2)}, x_1^{(2)})\)</span> intersect at <span class="math inline">\((x_t, t)\)</span>, the velocity field cannot simultaneously move up-right along <span class="math inline">\(u_t^{(1)}\)</span> and down-right along <span class="math inline">\(u_t^{(2)}\)</span>. The best it can do under squared error is predict their <strong>average</strong>—pointing straight horizontally!</p>
+<div class="rf-figure">
+<div data-rf-widget="crossing-paths">
+
+</div>
+<div class="rf-caption">
+<p><strong>Figure 13:</strong> <strong>Why crossing pairs force trajectories to curve—and why single-step Euler extrapolation falls into the dead zone.</strong> Two equally weighted pairs <span class="math inline">\((x_0^{(1)}, x_1^{(1)})\)</span> and <span class="math inline">\((x_0^{(2)}, x_1^{(2)})\)</span> cross at <span class="math inline">\((x_t, t)\)</span> with conflicting velocities <span class="math inline">\(u_t^{(1)}, u_t^{(2)}\)</span> (blue). Because a deterministic ODE can only assign one velocity to <span class="math inline">\((x_t, t)\)</span>, the optimal <span class="math inline">\(L^2\)</span> predictor outputs their conditional expectation <span class="math inline">\(v^*(x_t, t) = \frac{1}{2}(u_t^{(1)} + u_t^{(2)})\)</span> (green). Advancing to <span class="math inline">\(t = 1\)</span> in a single remaining Euler step <span class="math inline">\(\hat{x}_1 = x_t + (1 - t)\,v^*(x_t, t)\)</span> lands at <span class="math inline">\(\hat{x}_1 = \frac{1}{2}(x_1^{(1)} + x_1^{(2)})\)</span> (crimson bullseye)—smack in the empty off-manifold dead zone between both valid targets. <em>Adjust the spread angle slider or toggle the 1-step landing preview.</em></p>
+</div>
+</div>
+<p>Look at what happens at <span class="math inline">\(t = 0\)</span> under an independent coupling: because <span class="math inline">\(X_1\)</span> is independent of <span class="math inline">\(X_0\)</span>,</p>
+<p><span class="math display">\[
+v^*(x_0, 0) = \mathbb{E}[X_1 - X_0 \mid X_0 = x_0] = \mathbb{E}[X_1] - x_0.
+\]</span></p>
+<p>Every single particle starts by rushing straight toward the <strong>global mean</strong> <span class="math inline">\(\mathbb{E}[X_1]\)</span> of the target distribution! Only later in <span class="math inline">\(t \in (0, 1)\)</span>, as paths separate, does the velocity field turn sharply outward toward the individual modes (eyes and smile). That global-mean pinch at <span class="math inline">\(t = 0\)</span> is why 1-step Euler on standard Flow Matching collapses the entire distribution onto a single point at <span class="math inline">\(\mathbb{E}[X_1]\)</span>.</p>
+<p>Statistical physics gives this exact dynamical turning point a precise name. <strong>Raya and Ambrogioni</strong><span class="citation" data-cites="raya2023spontaneous"><sup>[<a href="#ref-raya2023spontaneous" role="doc-biblioref">12</a>]</sup></span> show that generative transport from noise to multimodal data undergoes <strong>spontaneous symmetry breaking</strong>, and <strong>Biroli, Bonnaire, de Bortoli, and Mézard</strong><span class="citation" data-cites="biroli2024dynamical"><sup>[<a href="#ref-biroli2024dynamical" role="doc-biblioref">13</a>]</sup></span> formalize this transition as a critical <strong>speciation time <span class="math inline">\(t_S\)</span></strong>:</p>
+<ul>
+<li><strong>Before speciation (<span class="math inline">\(t &lt; t_S\)</span>):</strong> The velocity field pulls trajectories inward toward the unimodal mean—the “mean-pinch” regime visible near the start of Figures 9 and 17.</li>
+<li><strong>At the speciation window (<span class="math inline">\(t \approx t_S\)</span>):</strong> The effective potential develops saddle separatrices, and trajectories spontaneously bifurcate toward distinct macroscopic modes (left eye vs.&nbsp;right eye vs.&nbsp;smile—or in robotics, <em>left</em> vs.&nbsp;<em>right</em> around an obstacle).</li>
+<li><strong>After speciation (<span class="math inline">\(t &gt; t_S\)</span>):</strong> Once particles commit to a basin, the local velocity field smooths out and guides them onto fine manifold detail.</li>
+</ul>
+<p>In our 2D smiley-face Flow Matching model, measuring the mean angular rotation rate of <span class="math inline">\(v_{\text{FM}}(x_t, t)\)</span> along particle trajectories directly reveals this speciation transition peaking right around <strong><span class="math inline">\(t_S \approx 0.45\)</span></strong> (which you can watch live in Figure 17 below). It is also why large-scale rectified flow transformers like Stable Diffusion 3<span class="citation" data-cites="esser2024scaling"><sup>[<a href="#ref-esser2024scaling" role="doc-biblioref">14</a>]</sup></span> concentrate training weight around mid-range timesteps via <strong>logit-normal schedules</strong>—putting maximum capacity right where symmetry breaking and mode commitment occur.</p>
+<div class="rf-takeaway">
+<p><strong>Key Takeaway (§3):</strong> Independent couplings cross in space-time, forcing the optimal velocity field to average conflicting directions, pinch inward toward the global mean before speciation <span class="math inline">\(t_S\)</span>, and bend sharply—so naive low-step Euler integration lands off-manifold.</p>
+</div>
+<hr>
+</section>
+</section>
+<section id="rectified-flows" class="level2">
+<h2 class="anchored" data-anchor-id="rectified-flows">4. Rectified Flows</h2>
+<section id="the-reflow-algorithm" class="level3">
+<h3 class="anchored" data-anchor-id="the-reflow-algorithm">4.1 The Reflow Algorithm</h3>
+<p><strong>Rectified Flow</strong><span class="citation" data-cites="liu2023flow"><sup>[<a href="#ref-liu2023flow" role="doc-biblioref">5</a>]</sup></span> exploits a remarkable self-correcting property of ODEs to untangle couplings <em>without</em> solving an explicit optimal transport linear program.</p>
+<p>Even though our first Flow Matching model <span class="math inline">\(v_{\theta_1}\)</span> traces <strong>curved</strong> paths, it defines a <strong>deterministic ODE</strong> <span class="math inline">\(\frac{dx}{dt} = v_{\theta_1}(x, t)\)</span>. By the Picard–Lindelöf uniqueness theorem for Lipschitz ODEs, <strong>two distinct ODE trajectories can never cross at the same <span class="math inline">\((x, t)\)</span>!</strong> Instead of crossing through the center and swapping sides, particles coming from the top-left bounce gently off the center and continue to the top-left target region, while particles from the bottom-right stay on the bottom-right.</p>
+<p>Therefore, denoting the time-<span class="math inline">\(1\)</span> flow map of <span class="math inline">\(v_{\theta_1}\)</span> by <span class="math inline">\(\Phi_1^{(1)}(x_0) := \psi_1^{(1)}(x_0)\)</span>, simply simulating our trained 1-FM model forward from noise <span class="math inline">\(x_0 \sim p_0\)</span> to <span class="math inline">\(\hat{x}_1 = \Phi_1^{(1)}(x_0)\)</span> produces a brand-new <strong>induced coupling</strong> <span class="math inline">\((x_0, \hat{x}_1)\)</span> whose pairs are <strong>dramatically less tangled</strong> than the original independent coupling—yet whose endpoints <span class="math inline">\(\hat{x}_1\)</span> still follow the exact same target distribution <span class="math inline">\(p_1\)</span>!</p>
+<p>Now we simply <strong>retrain</strong> a fresh Flow Matching model on straight linear interpolations of this <em>induced</em> coupling. This iterative straightening procedure is called <strong>Reflow</strong>:</p>
+<div class="rf-algo-box">
+<div class="rf-algo-title">
+<p>Algorithm 1: Rectified Flow (Iterative Reflow Procedure)</p>
+</div>
+<div class="rf-algo-body">
+<p><strong>Input:</strong> Source distribution <span class="math inline">\(p_0\)</span>, target distribution <span class="math inline">\(p_1\)</span>, generation count <span class="math inline">\(K \ge 1\)</span> (<span class="math inline">\(K = 1\)</span> is standard <code>1-FM</code> / <code>1-RF</code>; <span class="math inline">\(K = 2, 3\)</span> apply <span class="math inline">\(1, 2\)</span> Reflow passes).</p>
+<ol type="1">
+<li><strong>Initialize Coupling (<span class="math inline">\(k = 1\)</span>):</strong> Set <span class="math inline">\(\pi_1 = p_0 \otimes p_1\)</span> by drawing independent pairs <span class="math inline">\((X_0^{(1)}, X_1^{(1)}) \sim p_0 \otimes p_1\)</span>.</li>
+<li><strong>For <span class="math inline">\(k = 1, \dots, K\)</span>:</strong>
+<ul>
+<li><p><strong>Train Velocity Field <span class="math inline">\(v_{\theta_k}\)</span>:</strong> Minimize the linear Flow Matching loss on the current coupling <span class="math inline">\(\pi_k\)</span>:</p>
+<p><span class="math display">\[
+\theta_k^* = \arg\min_\theta \;\mathbb{E}_{t \sim \mathcal{U}[0,1],\, (X_0, X_1) \sim \pi_k} \!\Big[\big\| v_\theta\big((1-t)X_0 + t X_1,\; t\big) - (X_1 - X_0) \big\|_2^2\Big].
+\]</span></p></li>
+<li><p><strong>Generate Induced Coupling (if <span class="math inline">\(k &lt; K\)</span>):</strong> Sample fresh noise <span class="math inline">\(X_0^{(k+1)} \sim p_0\)</span> and integrate the learned ODE <span class="math inline">\(\frac{dZ_t}{dt} = v_{\theta_k^*}(Z_t, t)\)</span> from <span class="math inline">\(Z_0 = X_0^{(k+1)}\)</span> at <span class="math inline">\(t=0\)</span> to <span class="math inline">\(t=1\)</span> (using a high-accuracy solver such as Heun/RK4) to obtain paired targets <span class="math inline">\(X_1^{(k+1)} = \Phi_1^{(k)}(X_0^{(k+1)})\)</span>. Set <span class="math inline">\(\pi_{k+1} = \mathrm{Law}(X_0^{(k+1)}, X_1^{(k+1)})\)</span>.</p></li>
+</ul></li>
+<li><strong>Return:</strong> Final straightened velocity field <span class="math inline">\(v_{\theta_K^*}\)</span> (the <span class="math inline">\(K\)</span>-Rectified Flow, after <span class="math inline">\(K - 1\)</span> Reflow passes).</li>
+</ol>
+</div>
+</div>
+<p>Watch the three-stage untangling happen live on our exact 2D dataset:</p>
+<div class="rf-figure">
+<div data-rf-widget="induced-coupling">
+
+</div>
+<div class="rf-caption">
+<p><strong>Figure 14:</strong> <strong>How Reflow untangles an independent coupling automatically.</strong> Step through the three buttons: (1) we start with a tangled independent coupling (mean squared distance <span class="math inline">\(1.584\)</span>); (2) flowing through the learned 1-FM ODE bends paths so they avoid crossing; (3) replacing those curved ODE trajectories with straight chords connecting each start <span class="math inline">\(x_0\)</span> to its flowed endpoint <span class="math inline">\(\Phi_1^{(1)}(x_0)\)</span> produces an almost crossing-free coupling with mean squared distance <span class="math inline">\(0.199\)</span>—an <strong>8.0× drop</strong> that essentially matches the true population 2-Wasserstein OT floor <span class="math inline">\(W_2^2(p_0, p_1) \approx 0.199\)</span>! <em>(Note: Figure 12’s discrete 36-point OT score of <span class="math inline">\(0.310\)</span> is slightly higher only because matching two tiny independent 36-point draws incurs finite-sample empirical mismatch, whereas <span class="math inline">\(\Phi_1^{(1)}\)</span> pushes the 36 source points continuously.)</em></p>
+</div>
+</div>
+<hr>
+</section>
+<section id="why-it-works" class="level3">
+<h3 class="anchored" data-anchor-id="why-it-works">4.2 Why It Works</h3>
+<p>Liu, Gong, and Liu<span class="citation" data-cites="liu2023flow"><sup>[<a href="#ref-liu2023flow" role="doc-biblioref">5</a>]</sup></span> proved three clean mathematical guarantees for Reflow that make it uniquely attractive for production systems:</p>
+<ol type="1">
+<li><p><strong>Exact Marginal Preservation:</strong> If <span class="math inline">\(v_{\theta_k}\)</span> accurately solves the continuity equation for <span class="math inline">\(\pi_k\)</span>, then the induced endpoints <span class="math inline">\(X_1^{(k+1)} = \Phi_1^{(k)}(X_0^{(k+1)})\)</span> have the <strong>exact same marginal distribution <span class="math inline">\(p_1\)</span></strong> as the original data. Reflow changes <em>which</em> noise maps to <em>which</em> target—never the target distribution itself.</p></li>
+<li><p><strong>Monotone Reduction of Convex Transport Cost:</strong> For <em>every</em> convex cost function <span class="math inline">\(c: \mathbb{R}^d \to \mathbb{R}\)</span> (including squared Euclidean distance <span class="math inline">\(c(z) = \|z\|_2^2\)</span>), one step of Reflow provably does not increase transport cost:</p>
+<p><span class="math display">\[
+\mathbb{E}\!\left[c\!\left(X_1^{(k+1)} - X_0^{(k+1)}\right)\right] \le \mathbb{E}\!\left[c\!\left(X_1^{(k)} - X_0^{(k)}\right)\right].
+\]</span></p>
+<p>This follows by applying <strong>Jensen’s inequality twice on vectors</strong>: first over time along the curved ODE trajectory <span class="math inline">\(X_1^{(k+1)} - X_0^{(k+1)} = \int_0^1 v_{\theta_k^*}(Z_t^{(k)}, t)\,dt\)</span>, and second over the conditional expectation <span class="math inline">\(v_{\theta_k^*}(X_t^{(k)}, t) = \mathbb{E}[X_1^{(k)} - X_0^{(k)} \mid X_t^{(k)}]\)</span> across crossing chords (using <span class="math inline">\(\mathrm{Law}(Z_t^{(k)}) = \mathrm{Law}(X_t^{(k)})\)</span>). Whenever <span class="math inline">\(c\)</span> is <em>strictly</em> convex (such as <span class="math inline">\(\|z\|_2^2\)</span>) and trajectories bend or chords cross, the new straight chord <span class="math inline">\(X_1^{(k+1)} - X_0^{(k+1)}\)</span> achieves strictly lower expected cost!</p></li>
+<li><p><strong>Asymptotic Straightness (<span class="math inline">\(\min_{j \le k} S(Z^{(j)}) \to 0\)</span>) and Convergence Guarantees:</strong> Denoting the <span class="math inline">\(k\)</span>-th learned ODE trajectory by <span class="math inline">\(Z_t^{(k)}\)</span> (<span class="math inline">\(\dot{Z}_t^{(k)} = v_{\theta_k^*}(Z_t^{(k)}, t)\)</span> from <span class="math inline">\(Z_0^{(k)} \sim p_0\)</span> to <span class="math inline">\(Z_1^{(k)} = \Phi_1^{(k)}(Z_0^{(k)})\)</span>) and measuring deviation from constant-speed straightness via</p>
+<p><span class="math display">\[
+S(Z^{(k)}) = \int_0^1 \mathbb{E}\!\left[\big\| (Z_1^{(k)} - Z_0^{(k)}) - \dot{Z}_t^{(k)} \big\|_2^2\right] dt,
+\]</span></p>
+<p>telescoping the squared-distance drops across <span class="math inline">\(k\)</span> Reflow rounds guarantees <span class="math inline">\(\min_{1 \le j \le k} S(Z^{(j)}) = \mathcal{O}(1/k) \to 0\)</span>. Subsequent theory by <strong>Lee, Kim, and Ye</strong><span class="citation" data-cites="lee2023minimizing"><sup>[<a href="#ref-lee2023minimizing" role="doc-biblioref">15</a>]</sup></span> formalized how directly minimizing trajectory curvature bounds ODE discretization error in proportion to transport displacement, while <strong>Bansal, Roy, Rinaldo, and Sarkar</strong><span class="citation" data-cites="bansal2024convergence"><sup>[<a href="#ref-bansal2024convergence" role="doc-biblioref">16</a>]</sup></span> established non-asymptotic Wasserstein convergence and straightness guarantees for Rectified Flow—clarifying both how quickly Reflow straightens paths and how numerical solver errors can accumulate if too many noisy reflow rounds are chained carelessly. In our 2D example, a single reflow pass (<strong>2-RF</strong>) already eliminates over 99% of <span class="math inline">\(S(Z)\)</span>; a second pass (<strong>3-RF</strong>) drives trajectories to near-perfect Euclidean straightness.</p></li>
+</ol>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Beyond Idealized ODEs: Two Subtle Practical Traps in Learned Velocity Fields
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>When deploying neural flow fields in high dimensions—whether before or after Reflow—two geometric nuances highlighted by recent 2025 research matter in practice:</p>
+<ol type="1">
+<li><strong>Boundary Condition Violations at <span class="math inline">\(t = 0\)</span> and <span class="math inline">\(t = 1\)</span>:</strong> Under any coupling <span class="math inline">\(\pi\)</span>, the exact optimal velocity field obeys endpoint identities <span class="math inline">\(v^*(x_0, 0) = \mathbb{E}[X_1 \mid X_0 = x_0] - x_0\)</span> and <span class="math inline">\(v^*(x_1, 1) = x_1 - \mathbb{E}[X_0 \mid X_1 = x_1]\)</span>—which for standard independent couplings (<code>1-FM</code> / <code>1-RF</code>, <span class="math inline">\(X_0 \perp X_1\)</span>) simplify directly to <span class="math inline">\(v^*(x_0, 0) = \mathbb{E}[X_1] - x_0\)</span> and <span class="math inline">\(v^*(x_1, 1) = x_1 - \mathbb{E}[X_0]\)</span>. <strong>Hu et al.</strong><span class="citation" data-cites="hu2025improving"><sup>[<a href="#ref-hu2025improving" role="doc-biblioref">17</a>]</sup></span> showed that unconstrained neural networks <span class="math inline">\(v_\theta(x, t)\)</span> routinely violate these exact boundary conditions, amplifying drift at the start and end of integration unless enforced structurally.</li>
+<li><strong>Off-Manifold Tubular Drift:</strong> <strong>Saini, Gupta, and Bovik</strong> (<em>Rectified-CFG++</em>,<span class="citation" data-cites="saini2025rectifiedcfg"><sup>[<a href="#ref-saini2025rectifiedcfg" role="doc-biblioref">18</a>]</sup></span>) demonstrated that naive linear velocity extrapolation or aggressive guidance can push samples <em>outside</em> the learned tubular flow neighborhood <span class="math inline">\(\mathcal{M}_t\)</span>, where neural velocity predictions extrapolate erratically—motivating geometry-aware predictor-corrector steps that keep trajectories confined to the data tube.</li>
+</ol>
+</div>
+</div>
+<hr>
+</section>
+<section id="side-by-side-comparisons" class="level3">
+<h3 class="anchored" data-anchor-id="side-by-side-comparisons">4.3 Side-by-Side Comparisons</h3>
+<p>Let’s inspect the empirical difference between our trained <strong>1-FM (Flow Matching)</strong> model and our <strong>Rectified Flow (Reflow)</strong> model across trajectories, Euler step budgets, and time-varying vector fields.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 15%">
+<col style="width: 21%">
+<col style="width: 21%">
+<col style="width: 21%">
+<col style="width: 21%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Metric (1,000 Held-Out Samples)</th>
+<th style="text-align: right;">Standard Flow Matching (<code>1-FM</code>)</th>
+<th style="text-align: right;">1st Reflow (<code>2-RF</code>)</th>
+<th style="text-align: right;">2nd Reflow (<code>3-RF</code>)</th>
+<th style="text-align: right;">Improvement (<code>1-FM → 3-RF</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Mean Arc / Chord Ratio</strong> (1.00 = perfectly straight)</td>
+<td style="text-align: right;"><code>2.2133×</code></td>
+<td style="text-align: right;"><code>1.0009×</code></td>
+<td style="text-align: right;"><code>1.0004×</code></td>
+<td style="text-align: right;"><strong>Nearly perfectly linear</strong></td>
+</tr>
+<tr class="even">
+<td><strong>Curvature Energy <span class="math inline">\(S(Z)\)</span></strong></td>
+<td style="text-align: right;"><code>0.3511</code></td>
+<td style="text-align: right;"><code>0.0002</code></td>
+<td style="text-align: right;"><code>0.0001</code></td>
+<td style="text-align: right;"><strong>&gt; 3,500× lower</strong></td>
+</tr>
+<tr class="odd">
+<td><strong>1-Step Euler <span class="math inline">\(L_2\)</span> Error</strong> (vs.&nbsp;40-step ODE)</td>
+<td style="text-align: right;"><code>0.8624</code></td>
+<td style="text-align: right;"><code>0.0263</code></td>
+<td style="text-align: right;"><code>0.0184</code></td>
+<td style="text-align: right;"><strong>46.9× lower</strong></td>
+</tr>
+<tr class="even">
+<td><strong>4-Step Euler <span class="math inline">\(L_2\)</span> Error</strong> (vs.&nbsp;40-step ODE)</td>
+<td style="text-align: right;"><code>0.0927</code></td>
+<td style="text-align: right;"><code>0.0071</code></td>
+<td style="text-align: right;"><code>0.0054</code></td>
+<td style="text-align: right;"><strong>17.2× lower</strong></td>
+</tr>
+</tbody>
+</table>
+<p>First, compare the superimposed 2D trajectories launched from <strong>identical</strong> starting points <span class="math inline">\(x_0\)</span>:</p>
+<div class="rf-figure">
+<div data-rf-widget="fm-vs-rf-trajectories">
+
+</div>
+<div class="rf-caption">
+<p><strong>Figure 15:</strong> <strong>Superimposed trajectory straightness: Flow Matching (left) vs.&nbsp;Rectified Flow (right).</strong> Starting from identical noise coordinates <span class="math inline">\(x_0\)</span>, 1-FM sweeps inward and hooks sharply around empty space, whereas Rectified Flow travels along straight line segments directly to the eyes and smile. <em>Tap anywhere in either panel to fire matched pairs simultaneously.</em></p>
+</div>
+</div>
+<p>Next, test the real payoff—<strong>inference speed under tiny Euler step budgets</strong>, plus the training-free <strong>Warm Start</strong> shortcut we explore in Section 5.2. Toggle <span class="math inline">\(N\)</span> between <code>1</code>, <code>2</code>, <code>4</code>, <code>8</code>, <code>16</code>, and <code>32</code> below, and switch between <strong>Cold Start (<span class="math inline">\(t_0 = 0\)</span>)</strong> and <strong>Warm Start (<span class="math inline">\(t_0 = 0.60 &gt; t_S\)</span>)</strong>. All 320 particles are integrated <strong>live in your browser</strong> through the actual trained MLP weights:</p>
+<div class="rf-figure">
+<div data-rf-widget="euler-step-comparison">
+
+</div>
+<div class="rf-caption">
+<p><strong>Figure 16:</strong> <strong>Live Euler step comparison across <span class="math inline">\(N \in \{1, 2, 4, 8, 16, 32\}\)</span> with a Cold Start (<span class="math inline">\(t_0 = 0\)</span>) vs.&nbsp;Marginal-Aligned Warm Start (<span class="math inline">\(t_0 = 0.60 &gt; t_S\)</span>) toggle.</strong> Under a <em>Cold Start</em> at <span class="math inline">\(N = 1\)</span> on these 320 live particles, Flow Matching collapses completely to the mean <span class="math inline">\(\mathbb{E}[X_1]\)</span> near the origin (badge error <span class="math inline">\(0.877\)</span>), whereas Rectified Flow reconstructs a crisp smiley face in a single step (error <span class="math inline">\(0.018\)</span>). Now click <strong>Warm Start (<span class="math inline">\(t_0 = 0.60 &gt; t_S\)</span>)</strong>: by initializing from a rough mode-committed prior re-noised to the exact marginal past speciation time <span class="math inline">\(t_S \approx 0.45\)</span> (simulating the previous-chunk warm start of MAWS<span class="citation" data-cites="maws2026onestep"><sup>[<a href="#ref-maws2026onestep" role="doc-biblioref">19</a>]</sup></span>), even standard 1-FM skips the mean-pinch collapse and cuts its 1-step error by nearly <strong>8×</strong> (down to <span class="math inline">\(0.111\)</span>)!</p>
+</div>
+</div>
+<p>Finally, look directly inside the learned neural vector fields <span class="math inline">\(v_{\text{FM}}(x, t)\)</span> and <span class="math inline">\(v_{\text{RF}}(x, t)\)</span> as time sweeps from <span class="math inline">\(t = 0\)</span> to <span class="math inline">\(t = 1\)</span>, watching the dynamical regime timeline along the bottom:</p>
+<div class="rf-figure">
+<div data-rf-widget="vector-field-comparison">
+
+</div>
+<div class="rf-caption">
+<p><strong>Figure 17:</strong> <strong>Animated time-varying velocity fields <span class="math inline">\(v_{\text{FM}}(x, t)\)</span> (left) vs.&nbsp;<span class="math inline">\(v_{\text{RF}}(x, t)\)</span> (right) with the dynamical speciation window highlighted.</strong> Before speciation (<span class="math inline">\(t &lt; t_S\)</span>), the Flow Matching field pulls radially inward toward the origin; right inside the highlighted speciation band (<span class="math inline">\(t \approx t_S \approx 0.45\)</span>,<span class="citation" data-cites="biroli2024dynamical raya2023spontaneous"><sup>[<a href="#ref-raya2023spontaneous" role="doc-biblioref">12</a>,<a href="#ref-biroli2024dynamical" role="doc-biblioref">13</a>]</sup></span>), its arrows pivot sharply outward to carve out the two eyes and smile. By contrast, the Rectified Flow velocity field remains remarkably steady across all <span class="math inline">\(t \in [0, 1]\)</span>—the geometric signature of near-zero acceleration (<span class="math inline">\(x''(t) \approx 0\)</span>).</p>
+</div>
+</div>
+<section id="how-does-this-compare-to-diffusion-models" class="level4">
+<h4 class="anchored" data-anchor-id="how-does-this-compare-to-diffusion-models">How Does This Compare to Diffusion Models?</h4>
+<p>Readers arriving from score-based diffusion (DDPM, DDIM, or Diffusion Policy) often ask how Flow Matching and Rectified Flows differ in practice. Under a Gaussian source <span class="math inline">\(p_0 = \mathcal{N}(0, \sigma^2 I)\)</span>, Gaussian Flow Matching and Probability-Flow ODE Diffusion are mathematically reparameterizable into one another—yet linear interpolants, arbitrary non-Gaussian source flexibility, and Reflow straightening change both training simplicity and inference speed dramatically:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Dimension</th>
+<th>Score-Based Diffusion (DDPM / SDE)</th>
+<th>Standard Flow Matching (<code>1-FM</code>)</th>
+<th>Rectified Flow (<code>2-RF</code> / <code>3-RF</code> via Reflow)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Training Interpolation Path</strong></td>
+<td>Curved VP (<span class="math inline">\(\sqrt{\bar\alpha_\tau} x_1 + \sqrt{1-\bar\alpha_\tau}\varepsilon\)</span>) or VE (<span class="math inline">\(x_1 + \sigma_\tau \varepsilon\)</span>) noising (<span class="math inline">\(\varepsilon \sim \mathcal{N}(0,I)\)</span>, data <span class="math inline">\(\to\)</span> noise; reversed at sampling)</td>
+<td>Straight linear interpolant <span class="math inline">\(x_t = (1-t)x_0 + t x_1\)</span> (<span class="math inline">\(x_0 \to x_1\)</span>, noise <span class="math inline">\(\to\)</span> data)</td>
+<td>Straight linear interpolant on <strong>non-crossing induced coupling</strong> <span class="math inline">\((x_0, \Phi_1(x_0))\)</span></td>
+</tr>
+<tr class="even">
+<td><strong>Training Target</strong></td>
+<td>Noise <span class="math inline">\(\varepsilon\)</span> or score <span class="math inline">\(\nabla_x \log p_\tau(x)\)</span></td>
+<td>Conditional velocity <span class="math inline">\(u_t = x_1 - x_0\)</span></td>
+<td>Conditional velocity <span class="math inline">\(u_t = \Phi_1(x_0) - x_0\)</span></td>
+</tr>
+<tr class="odd">
+<td><strong>Inference Dynamics</strong></td>
+<td>Reverse SDE or Probability-Flow ODE (curved)</td>
+<td>Deterministic ODE <span class="math inline">\(\dot{x}_t = v_\theta(x_t, t)\)</span> (curved across crossings)</td>
+<td>Deterministic ODE <span class="math inline">\(\dot{x}_t = v_\theta(x_t, t)\)</span> (nearly straight, <span class="math inline">\(x''(t) \approx 0\)</span>)</td>
+</tr>
+<tr class="even">
+<td><strong>Typical Solver Budget (NFE)</strong></td>
+<td>20–100 steps</td>
+<td>8–32 steps (or 1 step on unimodal / warm-started regimes)</td>
+<td><strong>1–4 Euler steps</strong> even on multimodal targets</td>
+</tr>
+<tr class="odd">
+<td><strong>Primary Trade-Off</strong></td>
+<td>Rich diversity, slower sampling &amp; schedule tuning</td>
+<td>Simple simulation-free training, curved near speciation <span class="math inline">\(t_S\)</span></td>
+<td>Ultra-fast low-NFE sampling; requires extra reflow generation passes</td>
+</tr>
+</tbody>
+</table>
+<div class="rf-takeaway">
+<p><strong>Key Takeaway (§4):</strong> Because deterministic ODE trajectories cannot cross, integrating <code>1-FM</code> forward automatically produces an untangled coupling <span class="math inline">\((x_0, \Phi_1(x_0))\)</span>; retraining on its straight chords (Reflow) cuts curvature by orders of magnitude while preserving the exact target distribution <span class="math inline">\(p_1\)</span>.</p>
+</div>
+<hr>
+</section>
+</section>
+</section>
+<section id="the-bigger-picture-vlas-wams-modern-llms-and-open-frontiers" class="level2">
+<h2 class="anchored" data-anchor-id="the-bigger-picture-vlas-wams-modern-llms-and-open-frontiers">5. The Bigger Picture: VLAs, WAMs, Modern LLMs, and Open Frontiers</h2>
+<p>Everything we just visualized in two dimensions—linear interpolants, conditional expectations, curved vs.&nbsp;straight ODEs, and low-NFE Euler integration—is no longer just a toy-dataset curiosity. It is rapidly becoming the <strong>universal transport backbone</strong> of modern generative AI and Physical AI:</p>
+<section id="where-rectified-flow-matching-powers-todays-frontier-models" class="level3">
+<h3 class="anchored" data-anchor-id="where-rectified-flow-matching-powers-todays-frontier-models">5.1 Where Rectified Flow Matching Powers Today’s Frontier Models</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Model Class</th>
+<th>Representative Systems</th>
+<th>What the Flow Transports (<span class="math inline">\(x_0 \to x_1\)</span>)</th>
+<th>Why Straight Trajectories Matter</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Vision-Language-Action (VLA) Policies</strong></td>
+<td><span class="math inline">\(\pi_0\)</span> / OpenPI<span class="citation" data-cites="black2024pi0"><sup>[<a href="#ref-black2024pi0" role="doc-biblioref">1</a>]</sup></span>, NVIDIA GR00T<span class="citation" data-cites="bjorck2025gr00t"><sup>[<a href="#ref-bjorck2025gr00t" role="doc-biblioref">2</a>]</sup></span>, SmolVLA<span class="citation" data-cites="shukor2025smolvla"><sup>[<a href="#ref-shukor2025smolvla" role="doc-biblioref">3</a>]</sup></span>, FLOWER<span class="citation" data-cites="reuss2025flower"><sup>[<a href="#ref-reuss2025flower" role="doc-biblioref">20</a>]</sup></span></td>
+<td>Gaussian noise <span class="math inline">\(\to\)</span> continuous multi-step robot action chunks <span class="math inline">\(a_{1:H} \in \mathbb{R}^{H \times d_a}\)</span> conditioned on camera frames + language</td>
+<td>Robot policies must represent <strong>multimodal</strong> grasps (left vs.&nbsp;right around an obstacle—where MSE regression averages into a collision!) while running at <strong>20–50 Hz</strong> in 1–10 ODE steps.</td>
+</tr>
+<tr class="even">
+<td><strong>World Action Models (WAMs)</strong></td>
+<td>Latent video &amp; dynamics world models</td>
+<td>Noise <span class="math inline">\(\to\)</span> future visual/physics latent states conditioned on current state &amp; candidate action</td>
+<td>Closed-loop model-predictive control (MPC) and simulation rollouts evaluate many candidate futures per second; curved 50-step diffusion makes interactive planning prohibitive, whereas straight rectified flows unlock real-time imagination.</td>
+</tr>
+<tr class="odd">
+<td><strong>High-Res Multimodal &amp; Flow LLMs</strong></td>
+<td>Stable Diffusion 3 / Flux<span class="citation" data-cites="esser2024scaling"><sup>[<a href="#ref-esser2024scaling" role="doc-biblioref">14</a>]</sup></span>, Discrete &amp; Continuous Flow LLMs<span class="citation" data-cites="gat2024discrete"><sup>[<a href="#ref-gat2024discrete" role="doc-biblioref">4</a>]</sup></span></td>
+<td>Noise / masked prior <span class="math inline">\(\to\)</span> high-res visual latents or parallel token sequences</td>
+<td>Rectified flow transformers scale cleanly to billions of parameters and decouple generation latency from sequence length via few-step parallel refinement rather than strictly sequential token-by-token decoding.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="when-is-one-step-actually-enough-unimodal-stretches-bifurcations-and-warm-starts" class="level3">
+<h3 class="anchored" data-anchor-id="when-is-one-step-actually-enough-unimodal-stretches-bifurcations-and-warm-starts">5.2 When Is One Step Actually Enough? Unimodal Stretches, Bifurcations, and Warm Starts</h3>
+<p>Looking at Figure 16, we might immediately ask: <em>if 1-step standard Flow Matching (<code>1-FM</code>) collapses to the mean on our 2D smiley face, why do production VLAs like <span class="math inline">\(\pi_0\)</span>, GR00T, SmolVLA, and FLOWER<span class="citation" data-cites="reuss2025flower"><sup>[<a href="#ref-reuss2025flower" role="doc-biblioref">20</a>]</sup></span> often achieve strong performance using <code>1-FM</code> (without full Reflow) in just 4–10 steps—or sometimes even 1 step?</em></p>
+<p>Recent empirical studies resolve this apparent paradox directly through the dynamical-regimes geometry we just visualized:</p>
+<ol type="1">
+<li><strong>Conditioning collapses multimodality on smooth stretches:</strong> Unlike unconditional generation from <span class="math inline">\(\mathcal{N}(0, I)\)</span> to a three-mode smiley face, a VLA action head is tightly conditioned on live RGB cameras, proprioception, and a language instruction. <strong>Sujit, Nunziante, Dossa, and Arulkumaran</strong><span class="citation" data-cites="sujit2026onestep"><sup>[<a href="#ref-sujit2026onestep" role="doc-biblioref">21</a>]</sup></span> empirically studied Euler integration in flow-matching policies and showed that on <strong>smooth, unimodal motion segments</strong> where the conditional action distribution has a single narrow peak, <strong>a single Euler step is frequently enough</strong>. Multi-step integration (or rectified straightening) becomes decisive specifically at <strong>multimodal bifurcations</strong>—such as choosing left vs.&nbsp;right around clutter or breaking symmetry at a grasp boundary—where 1-step <code>1-FM</code> averages modes across the saddle separatrix right into an obstacle!</li>
+<li><strong>Skipping past speciation with Marginal-Aligned Warm Starts (MAWS):</strong> Instead of retraining a VLA with Reflow, <strong>MAWS</strong><span class="citation" data-cites="maws2026onestep"><sup>[<a href="#ref-maws2026onestep" role="doc-biblioref">19</a>]</sup></span> exploits temporal continuity across consecutive control ticks: it shifts the previously predicted robot action chunk forward and re-noises it to match the exact training marginal <span class="math inline">\(x_{t_0} = (1 - t_0)\varepsilon + t_0 \tilde{a}_{\text{prev}}\)</span> at an intermediate time <span class="math inline">\(t_0 &gt; t_S\)</span>. By jumping cleanly past the curved mean-pinch and speciation window, MAWS accelerates VLA action heads to a <strong>single denoising step</strong> (reported up to <strong>9.1× speedup</strong> on benchmark action heads, with real-world gains depending on action horizon, VLM prefix caching, and hardware) while preserving baseline task success—an effect you can test directly with the <strong>Warm Start</strong> toggle in Figure 16!</li>
+<li><strong>Smoothing teleoperation jitter at test time:</strong> Even with fast ODE solvers, VLAs trained on human teleoperation logs can inherit high-frequency demonstration jitter; <strong>Action Coherence Guidance (ACG)</strong><span class="citation" data-cites="park2026acg"><sup>[<a href="#ref-park2026acg" role="doc-biblioref">22</a>]</sup></span> introduces a training-free test-time velocity contrast that steers flow sampling toward temporally coherent robot trajectories without retraining.</li>
+</ol>
+<p>You can test that exact unimodal-vs.-bifurcation transition directly in a 2D robot action workspace below:</p>
+<div class="rf-figure">
+<div data-rf-widget="obstacle-bifurcation">
+
+</div>
+<div class="rf-caption">
+<p><strong>Figure 18:</strong> <strong>Obstacle bifurcation in a 2D robot action space (exact closed-form bimodal flow model).</strong> With a central obstacle creating two equally valid expert corridors (upper vs.&nbsp;lower arc), both <strong>MSE Regression</strong> and <strong>1-Step Standard Flow Matching (<code>1-FM</code>)</strong> average across the saddle separatrix and crash dead-center into the obstacle. Switching to <strong>Rectified Flow (1-Step)</strong> or <strong>MAWS Warm Start (<span class="math inline">\(t_0 = 0.72 &gt; t_S\)</span>, 1-Step)</strong> yields 0% collisions—and clicking <strong>Open Space (Unimodal)</strong> illustrates Sujit et al.’s finding<span class="citation" data-cites="sujit2026onestep"><sup>[<a href="#ref-sujit2026onestep" role="doc-biblioref">21</a>]</sup></span> that 1-step <code>1-FM</code> succeeds cleanly once clutter multimodality disappears. <em>Click near the center obstacle to nudge it vertically.</em></p>
+</div>
+</div>
+</section>
+<section id="the-wall-standard-flow-matching-hitsand-how-reverse-flow-matching-rfm-could-help" class="level3">
+<h3 class="anchored" data-anchor-id="the-wall-standard-flow-matching-hitsand-how-reverse-flow-matching-rfm-could-help">5.3 The Wall Standard Flow Matching Hits—and How Reverse Flow Matching (RFM) Could Help</h3>
+<p>Look back at the Conditional Flow Matching objective in Section 2.2:</p>
+<p><span class="math display">\[
+\mathcal{L}_{\text{CFM}}(\theta) = \mathbb{E}_{t,\; (x_0, x_1) \sim \pi} \Big[ \big\| v_\theta(x_t, t) - (x_1 - x_0) \big\|_2^2 \Big].
+\]</span></p>
+<p>Standard Flow Matching and Rectified Flow are extraordinarily effective when you <strong>already possess a large dataset of expert target samples <span class="math inline">\(x_1 \sim p_1\)</span></strong> (imitation learning, pretraining VLAs on teleoperation logs, or image/video pretraining).</p>
+<p>Now consider an open theoretical question at the frontier of online reinforcement learning, robotics, and verifier-guided generation:</p>
+<blockquote class="blockquote">
+<p><strong>What happens when you do <em>not</em> have direct samples <span class="math inline">\(x_1 \sim p_1\)</span>—only a reward function, critic, or energy potential <span class="math inline">\(Q(x_1)\)</span> defining an unnormalized target Boltzmann distribution <span class="math inline">\(p^*(x_1) \propto \exp\!\big(Q(x_1)/\lambda\big)\)</span> (<span class="math inline">\(\lambda &gt; 0\)</span>)?</strong></p>
+</blockquote>
+<p>In settings like online RL or novel physical environments, an agent encountering an unseen layout or tight kinematic constraint rarely comes with thousands of pre-recorded demonstrations for that exact scenario. Yet one may still have access to a scalar reward model, critic, or physics evaluator <span class="math inline">\(Q(x_1)\)</span> that can score candidate outputs without being able to sample from <span class="math inline">\(p^*(x_1)\)</span> directly.</p>
+<p>One intriguing theoretical direction proposed in recent literature is <strong>Reverse Flow Matching (RFM)</strong><span class="citation" data-cites="li2026reverse"><sup>[<a href="#ref-li2026reverse" role="doc-biblioref">8</a>]</sup></span>. Recall from Section 2.2 that under an independent coupling <span class="math inline">\((X_0, X_1) \sim p_0 \otimes p^*\)</span> with linear interpolant <span class="math inline">\(X_t = (1-t)X_0 + t X_1\)</span>, the optimal velocity field at any <span class="math inline">\(t \in (0, 1)\)</span> is <span class="math inline">\(v^*(x_t, t) = \mathbb{E}[X_1 - X_0 \mid X_t = x_t]\)</span>. Algebraically, since <span class="math inline">\(X_1 = \frac{X_t - (1-t)X_0}{t}\)</span> implies <span class="math inline">\(X_1 - X_0 = \frac{X_t - X_0}{t}\)</span> (and the constant change-of-variables Jacobian <span class="math inline">\(t^{-d}\)</span> at fixed <span class="math inline">\((x_t, t)\)</span> absorbs into the normalization over <span class="math inline">\(x_0\)</span>), the optimal target velocity can be rewritten <strong>purely in terms of a reverse posterior over the source noise <span class="math inline">\(X_0\)</span> given <span class="math inline">\(X_t = x_t\)</span></strong>:</p>
+<p><span class="math display">\[
+v^*(x_t, t) = \frac{x_t - \mathbb{E}_{X_0 \sim q^*_{0\mid t}(\cdot \mid x_t)}[X_0]}{t}, \qquad q^*_{0\mid t}(x_0 \mid x_t) \propto_{x_0} p_0(x_0)\, \exp\!\left(\frac{1}{\lambda} Q\!\left(\frac{x_t - (1-t)x_0}{t}\right)\right).
+\]</span></p>
+<p>Conceptually, this reverse inferential perspective suggests a compelling hypothesis for future research:</p>
+<ol type="1">
+<li><strong>No direct target samples required:</strong> Rather than sampling <span class="math inline">\(x_1 \sim p_1\)</span> directly, one could look backward from an intermediate state <span class="math inline">\(x_t\)</span> to the tractable source prior <span class="math inline">\(p_0(x_0)\)</span>, weighting candidate noise draws via the Boltzmann reverse posterior <span class="math inline">\(q^*_{0\mid t}(x_0 \mid x_t)\)</span>.</li>
+<li><strong>Variance reduction via Stein operators:</strong> In principle, pairing importance sampling with Langevin Stein control variates could unify value-based (<span class="math inline">\(Q\)</span>) and gradient-based (<span class="math inline">\(\nabla Q\)</span>) estimators into a single family of posterior-mean velocity targets.</li>
+<li><strong>Open scaling questions:</strong> While early continuous-control studies are encouraging, whether reverse-posterior estimators remain numerically stable, sample-efficient, and practical at the scale of modern VLAs, WAMs, and high-dimensional generative models remains an unproven, active area of future research.</li>
+</ol>
+<p>We will leave that question open for now—and explore the geometry of <strong>Reverse Flow Matching, Boltzmann reverse posteriors, and Langevin Stein estimators</strong> interactively in <strong>Part 2</strong> of this series.</p>
+<hr>
+</section>
+</section>
+<section id="acknowledgements" class="level2">
+<h2 class="anchored" data-anchor-id="acknowledgements">Acknowledgements</h2>
+<p>The interactive visual pedagogy and progression of Figures 1–17 in this 18-figure explainer were directly inspired by Alec Helbling’s outstanding visual essay <a href="https://alechelbling.com/blog/rectified-flow/"><em>A Visual Introduction to Rectified Flows</em></a><span class="citation" data-cites="helbling2025rectified"><sup>[<a href="#ref-helbling2025rectified" role="doc-biblioref">23</a>]</sup></span>, extended here with dynamical speciation regimes, warm-started robotic action-space bifurcations (Figure 18), and connections to VLAs, WAMs, and Reverse Flow Matching. All 2D Flow Matching (<code>1-FM</code>) and Rectified Flow (<code>2-RF</code>/<code>3-RF</code>) models, Sinkhorn Optimal Transport couplings, prose, and zero-dependency HTML5 Canvas visualizations in this publication were written and trained independently from scratch for the Tarfy Engineering Publication Series.</p>
+</section>
+<section id="how-to-cite" class="level2">
+<h2 class="anchored" data-anchor-id="how-to-cite">How to Cite</h2>
+<p>If you find these interactive visualizations or explanations helpful in your research, teaching, or engineering work, you can cite this article as:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bibtex code-with-copy"><code class="sourceCode bibtex"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="va">@misc</span>{<span class="ot">barbosa2026rectifiedflows</span>,</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">title</span>        = {A Visual Introduction to Rectified Flow Matching},</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">author</span>       = {Barbosa, Renan Monteiro},</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">year</span>         = {2026},</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">month</span>        = <span class="st">nov</span>,</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">institution</span>  = {Tarfy Cybernetics and Bored Engineering},</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">howpublished</span> = {Tarfy Engineering Publication Series (Interactive Visual Explainer)}</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+
+
+
+</section>
+
+<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-black2024pi0" class="csl-entry" role="listitem">
+1. <span class="nocase">Black, K., Brown, N., Driess, D., Esmail, A., Equi, M., Finn, C., Fusai, N., Groom, L., Hausman, K., Ichter, B., et al.</span> (2024). π₀: A vision-language-action flow model for general robot control. <em>arXiv Preprint arXiv:2410.24164</em>. <a href="https://arxiv.org/abs/2410.24164">https://arxiv.org/abs/2410.24164</a>
+</div>
+<div id="ref-bjorck2025gr00t" class="csl-entry" role="listitem">
+2. <span class="nocase">Bjorck, J., Castañeda, F., Cherniadev, N., Da, X., Ding, R., Fan, L., Fang, Y., Fox, D., Hu, F., Huang, S., et al.</span> (2025). GR00T N1: An open foundation model for generalist humanoid robots. <em>arXiv Preprint arXiv:2503.14734</em>. <a href="https://arxiv.org/abs/2503.14734">https://arxiv.org/abs/2503.14734</a>
+</div>
+<div id="ref-shukor2025smolvla" class="csl-entry" role="listitem">
+3. Shukor, M., Aubakirova, D., Capuano, F., Kooijmans, P., Palma, S., Zouitine, A., Aractingi, M., Pascal, C., Russi, M., Marafioti, A., Alibert, S., Cord, M., Wolf, T., &amp; Cadene, R. (2025). SmolVLA: A vision-language-action model for affordable and efficient robotics. <em>arXiv Preprint arXiv:2506.01844</em>. <a href="https://arxiv.org/abs/2506.01844">https://arxiv.org/abs/2506.01844</a>
+</div>
+<div id="ref-gat2024discrete" class="csl-entry" role="listitem">
+4. Gat, I., Remez, T., Shaul, N., Kreuk, F., Chen, R. T. Q., Synnaeve, G., Adi, Y., &amp; Lipman, Y. (2024). Discrete flow matching. <em>Advances in Neural Information Processing Systems (NeurIPS)</em>. <a href="https://arxiv.org/abs/2407.15595">https://arxiv.org/abs/2407.15595</a>
+</div>
+<div id="ref-liu2023flow" class="csl-entry" role="listitem">
+5. Liu, X., Gong, C., &amp; Liu, Q. (2023). Flow straight and fast: Learning to generate and transfer data with rectified flow. <em>International Conference on Learning Representations (ICLR)</em>. <a href="https://arxiv.org/abs/2209.03003">https://arxiv.org/abs/2209.03003</a>
+</div>
+<div id="ref-lipman2023flow" class="csl-entry" role="listitem">
+6. Lipman, Y., Chen, R. T. Q., Ben-Hamu, H., Nickel, M., &amp; Le, M. (2023). Flow matching for generative modeling. <em>International Conference on Learning Representations (ICLR)</em>. <a href="https://arxiv.org/abs/2210.02747">https://arxiv.org/abs/2210.02747</a>
+</div>
+<div id="ref-albergo2023building" class="csl-entry" role="listitem">
+7. Albergo, M. S., &amp; Vanden-Eijnden, E. (2023). Building normalizing flows with stochastic interpolants. <em>International Conference on Learning Representations (ICLR)</em>. <a href="https://arxiv.org/abs/2209.15571">https://arxiv.org/abs/2209.15571</a>
+</div>
+<div id="ref-li2026reverse" class="csl-entry" role="listitem">
+8. Li, Z., Tang, S., &amp; Azizan, N. (2026). Reverse flow matching: A unified framework for online reinforcement learning with diffusion and flow policies. <em>Proceedings of the 43rd International Conference on Machine Learning (ICML)</em>, <em>306</em>. <a href="https://arxiv.org/abs/2601.08136">https://arxiv.org/abs/2601.08136</a>
+</div>
+<div id="ref-chen2018neural" class="csl-entry" role="listitem">
+9. Chen, R. T. Q., Rubanova, Y., Bettencourt, J., &amp; Duvenaud, D. K. (2018). Neural ordinary differential equations. <em>Advances in Neural Information Processing Systems (NeurIPS)</em>, <em>31</em>. <a href="https://arxiv.org/abs/1806.07366">https://arxiv.org/abs/1806.07366</a>
+</div>
+<div id="ref-cuturi2013sinkhorn" class="csl-entry" role="listitem">
+10. Cuturi, M. (2013). Sinkhorn distances: Lightspeed computation of optimal transport. <em>Advances in Neural Information Processing Systems (NeurIPS)</em>, <em>26</em>. <a href="https://arxiv.org/abs/1306.0895">https://arxiv.org/abs/1306.0895</a>
+</div>
+<div id="ref-tong2024improving" class="csl-entry" role="listitem">
+11. Tong, A., Fatras, K., Malkin, N., Huguet, G., Zhang, Y., Rector-Brooks, J., Wolf, G., &amp; Bengio, Y. (2024). Improving and generalizing flow-based generative models with minibatch optimal transport. <em>Transactions on Machine Learning Research (TMLR)</em>. <a href="https://arxiv.org/abs/2302.00482">https://arxiv.org/abs/2302.00482</a>
+</div>
+<div id="ref-raya2023spontaneous" class="csl-entry" role="listitem">
+12. Raya, G., &amp; Ambrogioni, L. (2023). Spontaneous symmetry breaking in generative diffusion models. <em>Advances in Neural Information Processing Systems (NeurIPS)</em>, <em>36</em>. <a href="https://arxiv.org/abs/2305.19693">https://arxiv.org/abs/2305.19693</a>
+</div>
+<div id="ref-biroli2024dynamical" class="csl-entry" role="listitem">
+13. Biroli, G., Bonnaire, T., Bortoli, V. de, &amp; Mézard, M. (2024). Dynamical regimes of diffusion models. <em>Nature Communications</em>, <em>15</em>(1), 9957. <a href="https://doi.org/10.1038/s41467-024-54281-3">https://doi.org/10.1038/s41467-024-54281-3</a>
+</div>
+<div id="ref-esser2024scaling" class="csl-entry" role="listitem">
+14. <span class="nocase">Esser, P., Kulal, S., Blattmann, A., Entezari, R., Müller, J., Saini, H., Levi, Y., Lorenz, D., Sauer, A., Boesel, F., et al.</span> (2024). Scaling rectified flow transformers for high-resolution image synthesis. <em>International Conference on Machine Learning (ICML)</em>. <a href="https://arxiv.org/abs/2403.03206">https://arxiv.org/abs/2403.03206</a>
+</div>
+<div id="ref-lee2023minimizing" class="csl-entry" role="listitem">
+15. Lee, S., Kim, B., &amp; Ye, J. C. (2023). Minimizing trajectory curvature of ODE-based generative models. <em>International Conference on Machine Learning (ICML)</em>. <a href="https://arxiv.org/abs/2301.12003">https://arxiv.org/abs/2301.12003</a>
+</div>
+<div id="ref-bansal2024convergence" class="csl-entry" role="listitem">
+16. Bansal, V., Roy, S., Rinaldo, A., &amp; Sarkar, P. (2024). On the convergence and straightness of rectified flow. <em>arXiv Preprint arXiv:2410.14949</em>. <a href="https://arxiv.org/abs/2410.14949">https://arxiv.org/abs/2410.14949</a>
+</div>
+<div id="ref-hu2025improving" class="csl-entry" role="listitem">
+17. Hu, X., Liao, R., Xu, K., Liu, B., Li, Y., Ie, E., Fei, H., &amp; Liu, Q. (2025). Improving rectified flow with boundary conditions. <em>IEEE/CVF International Conference on Computer Vision (ICCV)</em>. <a href="https://arxiv.org/abs/2506.15864">https://arxiv.org/abs/2506.15864</a>
+</div>
+<div id="ref-saini2025rectifiedcfg" class="csl-entry" role="listitem">
+18. Saini, S., Gupta, S., &amp; Bovik, A. C. (2025). Rectified-CFG++ for flow based models. <em>Advances in Neural Information Processing Systems (NeurIPS)</em>. <a href="https://arxiv.org/abs/2510.07631">https://arxiv.org/abs/2510.07631</a>
+</div>
+<div id="ref-maws2026onestep" class="csl-entry" role="listitem">
+19. Anonymous Authors. (2026). <em>One step is often enough: Accelerating VLA action heads with training-free marginal-aligned warm starts</em>. OpenReview preprint. <a href="https://openreview.net/forum?id=SuC6hcw1yd">https://openreview.net/forum?id=SuC6hcw1yd</a>
+</div>
+<div id="ref-reuss2025flower" class="csl-entry" role="listitem">
+20. Reuss, M., Zhou, H., Rühle, M., Yağmurlu, Ö. E., Otto, F., &amp; Lioutikov, R. (2025). FLOWER: Democratizing generalist robot policies with efficient vision-language-action flow policies. <em>Conference on Robot Learning (CoRL)</em>. <a href="https://arxiv.org/abs/2509.02541">https://arxiv.org/abs/2509.02541</a>
+</div>
+<div id="ref-sujit2026onestep" class="csl-entry" role="listitem">
+21. Sujit, S., Nunziante, S., Dossa, R. F. J., &amp; Arulkumaran, K. (2026). When one step is enough: An empirical study of euler integration in flow-matching policies. <em>arXiv Preprint arXiv:2610.30735</em>. <a href="https://arxiv.org/abs/2610.30735">https://arxiv.org/abs/2610.30735</a>
+</div>
+<div id="ref-park2026acg" class="csl-entry" role="listitem">
+22. Park, M., Kim, K., Hyung, J., Jang, H., Jin, H., Yun, J., Lee, H., &amp; Choo, J. (2026). ACG: Action coherence guidance for flow-based vision-language-action models. <em>IEEE International Conference on Robotics and Automation (ICRA)</em>. <a href="https://arxiv.org/abs/2510.22201">https://arxiv.org/abs/2510.22201</a>
+</div>
+<div id="ref-helbling2025rectified" class="csl-entry" role="listitem">
+23. Helbling, A. (2025). <em>A visual introduction to rectified flows</em>. <a href="https://alechelbling.com/blog/rectified-flow/">https://alechelbling.com/blog/rectified-flow/</a>
+</div>
+</div></section></div></main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/boredengineer\.com");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<input type="hidden" id="giscus-base-theme" value="dark_high_contrast">
+<input type="hidden" id="giscus-alt-theme" value="dark_high_contrast">
+<script>
+  function loadGiscus() {
+    // Function to get the theme based on body class
+    const getTheme = () => {
+      let baseTheme = document.getElementById('giscus-base-theme').value;
+      let altTheme = document.getElementById('giscus-alt-theme').value;
+      if (authorPrefersDark) {
+          [baseTheme, altTheme] = [altTheme, baseTheme];
+      }
+      return document.body.classList.contains('quarto-dark') ? altTheme : baseTheme;
+    };
+    const script = document.createElement("script");
+    script.src = "https://giscus.app/client.js";
+    script.async = true;
+    script.dataset.repo = "renanmb/boredengineer-quarto-website-test";
+    script.dataset.repoId = "R_kgDORin_Zw";
+    script.dataset.category = "Announcements";
+    script.dataset.categoryId = "DIC_kwDORin_Z84C4YyK";
+    script.dataset.mapping = "pathname";
+    script.dataset.reactionsEnabled = "1";
+    script.dataset.emitMetadata = "0";
+    script.dataset.inputPosition = "bottom";
+    script.dataset.theme = getTheme();
+    script.dataset.lang = "en";
+    script.crossOrigin = "anonymous";
+    // Append the script to the desired div instead of at the end of the body
+    document.getElementById("quarto-content").appendChild(script);
+  }
+  loadGiscus();
+</script>
+</div> <!-- /content -->
+<script type="module" src="rf-visuals.js"></script>
+
+
+
+
+</body></html>

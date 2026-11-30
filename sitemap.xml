@@ -1,71 +1,75 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://boredengineer.com/TRACKER.html</loc>
-    <lastmod>2026-06-05T16:21:31.104Z</lastmod>
-  </url>
-  <url>
-    <loc>https://boredengineer.com/projects.html</loc>
-    <lastmod>2026-05-06T16:04:55.783Z</lastmod>
-  </url>
-  <url>
-    <loc>https://boredengineer.com/projects/Power-Grid-Vulnerability-Analysis-A-Complex-Network-Story/index.html</loc>
-    <lastmod>2026-05-06T16:04:55.793Z</lastmod>
-  </url>
-  <url>
-    <loc>https://boredengineer.com/projects/making-awesome-transcribing-bot/index.html</loc>
-    <lastmod>2026-05-06T16:04:55.797Z</lastmod>
-  </url>
-  <url>
-    <loc>https://boredengineer.com/projects/how-to-make-quarto-website/index.html</loc>
-    <lastmod>2026-05-06T16:04:55.796Z</lastmod>
-  </url>
-  <url>
-    <loc>https://boredengineer.com/posts/worker-safety-cosmos-reason-2/index.html</loc>
-    <lastmod>2026-05-06T16:04:55.782Z</lastmod>
-  </url>
-  <url>
     <loc>https://boredengineer.com/posts/getting-started-isaac-sim-isaac-lab/index.html</loc>
-    <lastmod>2026-05-06T16:04:55.780Z</lastmod>
+    <lastmod>2026-08-26T22:04:13.198Z</lastmod>
   </url>
   <url>
-    <loc>https://boredengineer.com/index.html</loc>
-    <lastmod>2026-06-05T15:03:56.951Z</lastmod>
-  </url>
-  <url>
-    <loc>https://boredengineer.com/about.html</loc>
-    <lastmod>2026-06-05T15:03:56.952Z</lastmod>
-  </url>
-  <url>
-    <loc>https://boredengineer.com/blog.html</loc>
-    <lastmod>2026-05-06T16:04:55.213Z</lastmod>
-  </url>
-  <url>
-    <loc>https://boredengineer.com/posts/claude-code-leak-npm-sourcemap/index.html</loc>
-    <lastmod>2026-05-06T16:04:55.756Z</lastmod>
+    <loc>https://boredengineer.com/posts/rectified-flows-visual-intro/index.html</loc>
+    <lastmod>2026-11-30T07:20:13.359Z</lastmod>
   </url>
   <url>
     <loc>https://boredengineer.com/posts/to-vibe-code-or-not-to-vibe-code/index.html</loc>
-    <lastmod>2026-05-06T16:04:55.781Z</lastmod>
+    <lastmod>2026-08-26T22:04:13.198Z</lastmod>
   </url>
   <url>
-    <loc>https://boredengineer.com/projects/forecasting-the-real-estate-market/index.html</loc>
-    <lastmod>2026-05-06T16:04:55.794Z</lastmod>
-  </url>
-  <url>
-    <loc>https://boredengineer.com/projects/How-to-Train-VLA-IsaacLab-Arena/index.html</loc>
-    <lastmod>2026-06-05T20:20:00.208Z</lastmod>
-  </url>
-  <url>
-    <loc>https://boredengineer.com/projects/making-awesome-tts-chatbot/index.html</loc>
-    <lastmod>2026-05-06T16:04:55.797Z</lastmod>
-  </url>
-  <url>
-    <loc>https://boredengineer.com/projects/predicting-stroke-risk-logistic-regression/index.html</loc>
-    <lastmod>2026-05-06T16:04:55.798Z</lastmod>
+    <loc>https://boredengineer.com/index.html</loc>
+    <lastmod>2026-08-26T22:04:13.162Z</lastmod>
   </url>
   <url>
     <loc>https://boredengineer.com/sponsor.html</loc>
-    <lastmod>2026-06-05T19:33:45.218Z</lastmod>
+    <lastmod>2026-08-26T22:04:13.203Z</lastmod>
+  </url>
+  <url>
+    <loc>https://boredengineer.com/projects/How-to-Train-VLA-IsaacLab-Arena/index.html</loc>
+    <lastmod>2026-08-26T22:04:13.199Z</lastmod>
+  </url>
+  <url>
+    <loc>https://boredengineer.com/projects/making-awesome-transcribing-bot/index.html</loc>
+    <lastmod>2026-08-26T22:04:13.202Z</lastmod>
+  </url>
+  <url>
+    <loc>https://boredengineer.com/projects/predicting-stroke-risk-logistic-regression/index.html</loc>
+    <lastmod>2026-08-26T22:04:13.203Z</lastmod>
+  </url>
+  <url>
+    <loc>https://boredengineer.com/about.html</loc>
+    <lastmod>2026-08-26T22:04:13.009Z</lastmod>
+  </url>
+  <url>
+    <loc>https://boredengineer.com/projects.html</loc>
+    <lastmod>2026-08-26T22:04:13.199Z</lastmod>
+  </url>
+  <url>
+    <loc>https://boredengineer.com/projects/how-to-make-quarto-website/index.html</loc>
+    <lastmod>2026-08-26T22:04:13.202Z</lastmod>
+  </url>
+  <url>
+    <loc>https://boredengineer.com/projects/making-awesome-tts-chatbot/index.html</loc>
+    <lastmod>2026-08-26T22:04:13.203Z</lastmod>
+  </url>
+  <url>
+    <loc>https://boredengineer.com/projects/Power-Grid-Vulnerability-Analysis-A-Complex-Network-Story/index.html</loc>
+    <lastmod>2026-08-26T22:04:13.201Z</lastmod>
+  </url>
+  <url>
+    <loc>https://boredengineer.com/projects/forecasting-the-real-estate-market/index.html</loc>
+    <lastmod>2026-08-26T22:04:13.201Z</lastmod>
+  </url>
+  <url>
+    <loc>https://boredengineer.com/TRACKER.html</loc>
+    <lastmod>2026-08-26T22:04:12.973Z</lastmod>
+  </url>
+  <url>
+    <loc>https://boredengineer.com/blog.html</loc>
+    <lastmod>2026-08-26T22:04:13.009Z</lastmod>
+  </url>
+  <url>
+    <loc>https://boredengineer.com/posts/claude-code-leak-npm-sourcemap/index.html</loc>
+    <lastmod>2026-08-26T22:04:13.195Z</lastmod>
+  </url>
+  <url>
+    <loc>https://boredengineer.com/posts/worker-safety-cosmos-reason-2/index.html</loc>
+    <lastmod>2026-08-26T22:04:13.199Z</lastmod>
   </url>
 </urlset>
