@@ -1,0 +1,623 @@
+---
+title: "Making It Rain"
+description: "We walked up to NVIDIA GTC DC 2026 and felt like it was missing something — robots! — so we used a pocket camera and Tarfy’s toolkit to make it rain robots."
+author:
+  - name: Renan Monteiro Barbosa
+    affiliations:
+      - name: Tarfy Cybernetics
+      - name: Bored Engineering
+date: "2026-12-09"
+categories: [Physical-AI, 3D-Gaussian-Splatting, Geospatial, Robotics, Isaac-Sim, Reinforcement-Learning]
+image: media/og-image.png
+draft: false
+bibliography: references.bib
+link-citations: true
+resources:
+  - story.js
+  - media/*
+format:
+  html:
+    css:
+      - ../../styles.css
+      - story.css
+    toc: true
+    toc-depth: 2
+    toc-title: "The Journey"
+    citations-hover: true
+    footnotes-hover: true
+    smooth-scroll: true
+    include-in-header:
+      text: |
+        <meta property="og:type" content="article" />
+        <meta property="og:title" content="Making It Rain" />
+        <meta property="og:description" content="We walked up to NVIDIA GTC DC 2026 and felt like it was missing something — robots! — so we used a pocket camera and Tarfy’s toolkit to make it rain robots." />
+        <meta property="og:image" content="./media/og-image.png" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="Making It Rain" />
+        <meta name="twitter:description" content="We walked up to NVIDIA GTC DC 2026 and felt like it was missing something — robots! — so we used a pocket camera and Tarfy’s toolkit to make it rain robots." />
+        <meta name="twitter:image" content="./media/og-image.png" />
+    include-after-body:
+      text: |
+        <script defer src="story.js"></script>
+---
+
+
+When we walked up to the entrance of **NVIDIA GTC DC 2026**, there was this giant GTC sign that looked awesome — except for one tiny detail that bothered us immediately:
+
+**Where were all the robots?**
+
+::: {.story-figure .story-figure--compact}
+::: {.story-compact-caption}
+**Our "lab":** conveniently located near the fridge.
+:::
+
+::: {.story-compact-media}
+![](media/tarfy_lab_02.jpeg){fig-alt="Kitchen-table workstation beside a zip-tied shopping-basket computer rig on cardboard boxes, duct tape, wire cutters, and a green NVIDIA GTC pillow"}
+:::
+
+::: {.story-compact-footnote}
+Jokes aside, Tarfy shopping-basket rig is AI-generated --- a tribute to Anton from Silicon Valley show;
+:::
+:::
+
+Sure, plenty of humanoids and robot dogs were waiting inside the expo hall. But out here at the front door it was just granite, pedestrians, and 14th Street traffic. Naturally, we did the only reasonable thing a robotics team could do: we pulled a pocket-sized **[DJI Osmo Pocket 3](https://www.dji.com/osmo-pocket-3)** [@dji_osmo_pocket_3], walked one quick **3-minute circle** around the sign, and went back to our lab to use **Tarfy** to add robots to the entrance ourselves.
+
+Not one robot. Not eight. **1,024 tiny bipedal [Pollen Robotics Microducks](https://github.com/pollen-robotics/microduck)**—raining from the sky.
+
+::: {.story-figure}
+<div class="video-badge-bar">
+  <span><span class="video-pill">Watch · 58s</span> &nbsp;Real-to-Sim Wipe: 1,024 Microducks (<em>"It's Raining Robots"</em>)</span>
+  <span>720p · Sound On · Isaac Sim 6.1</span>
+</div>
+<video controls playsinline preload="metadata" poster="media/microduck_rain_poster.jpg">
+  <source src="media/microduck_rain_web.mp4" type="video/mp4" />
+  Your browser does not support embedded MP4 video.
+</video>
+
+::: {.story-caption}
+**The final result (58s · 720p web cut · Sound On · Isaac Sim 6.1):** Starting from the real DJI Osmo Pocket 3 walkaround, a passing pedestrian wipes the plaza straight into our reconstructed GTC26 entrance in NVIDIA Isaac Sim 6.1—where 1,024 open-source bipedal Microducks rain down with 71,680 physics colliders and zero crashes, scored by our own AI-generated song *"It's Raining Robots"* ([Soundverse AI](https://www.soundverse.ai/)).
+
+Prefer the full 1080p60 cut with adaptive streaming? **[Watch "Making It Rain" on YouTube →](https://youtu.be/fBGisOK_w-g)**
+:::
+:::
+
+Normally, three minutes of casual handheld footage is nowhere near enough to build a real robotics simulation: walking tourists leave ghostly smears, rooftops and high angles are missing, real-world scale is unknown, and robots cannot stand on a cloud of floating pixels. Pairing that tiny clip with **10 years of public Washington, D.C. geospatial intelligence**—and surviving a few honest engineering dead-ends along the way—is what made the Microduck rain possible.
+
+Here is the real, chapter-by-chapter journey of how we built it: **what worked, what didn't, the exact camera and open-source stack we used, and what a thousand falling ducks taught us about Physical AI.**
+
+::: {.story-stats}
+::: {.story-stat}
+::: {.story-stat-num}
+177.7 s
+:::
+::: {.story-stat-label}
+Single handheld walkaround on a DJI Osmo Pocket 3 (1080p60)
+:::
+:::
+
+::: {.story-stat}
+::: {.story-stat-num}
+10 Years
+:::
+::: {.story-stat-label}
+Open Data DC LiDAR, aerial imagery, GIS maps & Library of Congress plates
+:::
+:::
+
+::: {.story-stat}
+::: {.story-stat-num}
+596 FPS
+:::
+::: {.story-stat-label}
+Photorealistic 3D Gaussian Splat world + invisible smoothed physics floor
+:::
+:::
+
+::: {.story-stat}
+::: {.story-stat-num}
+1,024 Robots
+:::
+::: {.story-stat-label}
+Full-contact Pollen Robotics Microducks raining, recovering & roaming live
+:::
+:::
+:::
+
+::: {.journey-map}
+::: {.journey-map-title}
+The 8-Chapter Progression
+:::
+1. **[3 Minutes of Handheld Video to Clean 3D](#chapter-1-turning-3-minutes-of-pocket-camera-footage-into-clean-3d)** — Capturing on a DJI Osmo Pocket 3, erasing pedestrians without deleting bronze statues, and repairing bird's-eye blind spots.
+2. **[10 Years of Geospatial Intelligence & History](#chapter-2-adding-10-years-of-geospatial-intelligence--archival-history)** — Why "newest" wasn't cleanest, erasing every car on 14th Street, and reconstructing the bronze statues from archival plates.
+3. **[The Detour That Didn't Work](#chapter-3-the-detour-that-didnt-work--and-the-hybrid-breakthrough)** — Watching a traditional 3D game mesh shatter into noisy "confetti," and pivoting to a Hybrid SimReady design.
+4. **[What Only Showed Up in Motion](#chapter-4-what-only-showed-up-in-motion)** — The glitches that only appeared when we flew a 60 fps camera through the world, and flattening the granite floor to 0.0000 mm ripple.
+5. **[Before & After — First 3DGS to Final SimReady World](#chapter-5-before--after--first-3dgs-to-final-simready-world)** — Interactive side-by-side sliders jumping straight from our raw handheld 3DGS to the final 596 FPS SimReady environment, plus the 18-second evolution reel.
+6. **[Meet the Pollen Robotics Microducks](#chapter-6-meet-the-pollen-robotics-microducks-and-teaching-them-to-fall)** — Teaching 25 cm bipedal robots to walk, fall, do push-ups, pause, and walk again using Reinforcement Learning.
+7. **[Scaling to a 1,024-Robot Downpour](#chapter-7-scaling-from-24-robots-to-a-1024-microduck-downpour)** — Moving the robot brain onto the GPU (~2,500× faster) and solving a 224-million-pair physics bottleneck.
+8. **[Directing the Final Cut With Agentic Blender](#chapter-8-directing-the-final-cut-with-agentic-blender--shot-fixes-the-invisible-wipe--ai-music)** — Turning a passing pedestrian into a living real-to-sim wipe, fixing hidden camera mismatches, and beat-locking our AI-generated soundtrack.
+:::
+
+---
+
+## Chapter 1: Turning 3 Minutes of Pocket-Camera Footage Into Clean 3D {#chapter-1-turning-3-minutes-of-pocket-camera-footage-into-clean-3d}
+
+You do not need a cinema rig, a drone permit, or a laser scanner truck to start reconstructing a real place. Our entire ground capture came from a **[DJI Osmo Pocket 3](https://www.dji.com/osmo-pocket-3)** [@dji_osmo_pocket_3]. Walking one smooth 3-minute loop around the **GTC26** sign in 1080p at 60 fps gave us **374 sharp, motion-blur-free keyframes** after trimming the final 11 seconds of walking away.
+
+::: {.story-figure}
+<div class="video-badge-bar">
+  <span><span class="video-pill">Watch · 12s</span> &nbsp;Original Handheld Capture (DJI Osmo Pocket 3)</span>
+  <span>720p · Silent Preview · Real Plaza</span>
+</div>
+<video controls playsinline muted loop preload="metadata" data-playback="loop" poster="media/raw_handheld_poster.jpg">
+  <source src="media/raw_handheld_walkaround_web.mp4" type="video/mp4" />
+  Your browser does not support embedded MP4 video.
+</video>
+
+::: {.story-caption}
+**Where it all started (12s · 720p · Silent Preview · Real Plaza):** Twelve seconds from our handheld DJI Osmo Pocket 3 walkaround right outside the Ronald Reagan Building—complete with real pedestrians, 14th Street traffic, and zero robots yet.
+:::
+:::
+
+Using **3D Gaussian Splatting** via the open-source **[gsplat](https://github.com/nerfstudio-project/gsplat)** library ([gsplat.studio](https://www.gsplat.studio/)) [@ye2025gsplat] running on an NVIDIA **RTX PRO 6000 Blackwell**, we converted those 374 frames into millions of translucent 3D color "splats" that look remarkably like real photography.
+
+Two immediate real-world headaches showed up right away:
+
+1. **Moving people leave ghosts:** Pedestrians walking behind the sign, a stroller passing by, and even the camera operator's own shadow got baked into the stone like translucent phantoms. We solved this by tracking every moving person across the video with Meta's **[SAM 2.1](https://github.com/facebookresearch/sam2)** [@ravi2024sam2] *before* 3D reconstruction—protected by a static-point whitelist so the dark bronze statues flanking the fountain were never mistaken for standing people.
+2. **Eye-level cameras have bird's-eye blind spots:** Because we walked the plaza on foot, the reconstruction looked crisp at human height—but the moment we tilted the virtual camera up to a 35° bird's-eye view, the edges of the plaza broke down into ragged dark streaks.
+
+To heal those unseen angles without hallucinating fake details, we paired elevated virtual renders with our cleanest real frames and ran two rounds of NVIDIA Research's **[Difix3D+](https://research.nvidia.com/labs/toronto-ai/difix3d/)** [@wu2025difix3d]—a single-step diffusion model built specifically to clean up 3D rendering artifacts.
+
+```{=html}
+<figure class="story-compare" data-compare>
+  <div class="story-compare-wrap">
+    <div class="story-compare-badges" aria-hidden="true">
+      <span class="story-compare-badge story-compare-badge-left">Before · Handheld 35°</span>
+      <span class="story-compare-badge story-compare-badge-right">After · Difix3D+ Repair</span>
+    </div>
+    <div class="story-compare-stage">
+      <div class="story-compare-layer story-compare-after">
+        <img src="media/fig02a_birdseye_after.jpg" alt="After Difix3D+ repair: the same 35-degree bird's-eye angle with continuous granite pavers restored and sharp green GTC26 lettering" loading="lazy" />
+      </div>
+      <div class="story-compare-layer story-compare-before">
+        <img src="media/fig02a_birdseye_before.jpg" alt="Before Difix3D+ repair: eye-level handheld 3D Gaussian Splat viewed from a 35-degree bird's-eye angle showing dark perimeter streaks around the Straus Memorial fountain" loading="lazy" />
+      </div>
+      <div class="story-compare-divider" aria-hidden="true"><span class="story-compare-handle">↔</span></div>
+      <input class="story-compare-slider" type="range" min="0" max="100" value="50" aria-label="Compare Before · Handheld 35° and After · Difix3D+ Repair" />
+    </div>
+  </div>
+  <figcaption class="story-caption">
+    <strong>Teaching 3 minutes of ground-level video to survive an aerial camera (35° Bird's-Eye):</strong> Drag the slider to compare our clean handheld-only 3DGS (left) against two rounds of Difix3D+ repair (right). Notice how the torn perimeter around the fountain turns back into continuous granite pavers while keeping the green GTC26 lettering and carved stone inscription completely sharp.
+  </figcaption>
+</figure>
+```
+
+```{=html}
+<figure class="story-compare" data-compare>
+  <div class="story-compare-wrap">
+    <div class="story-compare-badges" aria-hidden="true">
+      <span class="story-compare-badge story-compare-badge-left">Before · Ragged Perimeter</span>
+      <span class="story-compare-badge story-compare-badge-right">After · Pavers Restored</span>
+    </div>
+    <div class="story-compare-stage">
+      <div class="story-compare-layer story-compare-after">
+        <img src="media/fig02b_pullback_after.jpg" alt="After Difix3D+ repair: wide pullback view with smooth granite pavers restored across the plaza apron" loading="lazy" />
+      </div>
+      <div class="story-compare-layer story-compare-before">
+        <img src="media/fig02b_pullback_before.jpg" alt="Before Difix3D+ repair: wide pullback view showing ragged streaks along the outer plaza perimeter" loading="lazy" />
+      </div>
+      <div class="story-compare-divider" aria-hidden="true"><span class="story-compare-handle">↔</span></div>
+      <input class="story-compare-slider" type="range" min="0" max="100" value="50" aria-label="Compare Before · Ragged Perimeter and After · Pavers Restored" />
+    </div>
+  </div>
+  <figcaption class="story-caption">
+    <strong>Wide pullback comparison:</strong> Drag across the outer plaza apron to see how Difix3D+ heals the unseen perimeter angles without hallucinating fake architectural details.
+  </figcaption>
+</figure>
+```
+
+That gave us a gorgeous, ghost-free centerpiece—but it was still floating in a void with no true real-world scale, missing rooftops, and smeared traffic along 14th Street NW. To turn a short handheld clip into a real, metrically accurate place, we brought in a decade of public geospatial intelligence.
+
+---
+
+## Chapter 2: Adding 10 Years of Geospatial Intelligence & Archival History {#chapter-2-adding-10-years-of-geospatial-intelligence--archival-history}
+
+Washington, D.C.'s **[Open Data DC (OCTO)](https://opendata.dc.gov/)** portal [@dcocto2024geodata] publishes an extraordinary archive of free civic geospatial data: **five airborne laser (LiDAR) scans spanning 2015 to 2024**, **six epochs of sharp 8-centimeter aerial photography (2013–2025)**, and **15 municipal GIS vector layers** marking building footprints, curbs, street lamps, and trees.
+
+We assumed the newest aerial photo (2025) would be the best one. **We were wrong.**
+
+Inspecting the historical stack side-by-side revealed an immediate surprise: the 2025 aerial was captured under harsh winter shadows with active curb construction, and the 2015 aerial was jammed with rush-hour gridlock. Every single year had cars scattered across 14th Street—just in *different spots* each year.
+
+By throwing out the shadowed/gridlocked captures and taking the **pixel-by-pixel median across five clean years**, every single moving car, bus, and truck simply vanished into thin air—leaving a spotless, 100% car-free roadway.
+
+::: {.story-figure}
+![](media/fig03_geoint_car_removal.jpg){fig-alt="Five-epoch Open Data DC aerial orthophoto median removing cars and buses from 14th Street NW"}
+
+::: {.story-caption}
+**Why "newer" isn't always cleaner:** Rejecting 2015 rush-hour gridlock (top-left) and blending five clean Open Data DC aerial epochs turned busy 14th Street NW into a completely empty road (bottom-left). The heatmap (bottom-right) highlights every transient car and tour bus that vanished automatically.
+:::
+:::
+
+The exact same "change over time" idea unlocked something even more powerful in 3D. Checking which airborne LiDAR points stayed in the exact same spot across **at least four of the five scans from 2015 to 2024** gave us **212,654 rock-solid architectural truth points** and locked our handheld video into real-world meters (within **8.3 cm** across the whole city block).
+
+Comparing 10 years of history against our December 2026 capture cleanly separated the entire scene into **three distinct layers**:
+
+- **Permanent Architecture (Green):** The granite plaza, 3-tier fountain, Ronald Reagan Building facade, bronze pedestals, and street curbs.
+- **Verified Temporary Installation (Cyan):** The neon-green **GTC26** sign—brand new in December 2026, explicitly protected from being erased by historical LiDAR.
+- **Ephemeral Clutter (Red):** Parked buses, stray traffic smears, and leftover noise—safely cleaned up without ever touching the real building or the green sign.
+
+::: {.story-figure}
+![](media/fig04_lidar_temporal_classes.jpg){fig-alt="Ten-year Washington DC LiDAR point consensus separating permanent stone architecture, the GTC26 sign, and removable clutter"}
+
+::: {.story-caption}
+**Time as a geometry filter:** Left shows 212,654 permanent 3D LiDAR points that never moved between 2015 and 2024. Right shows how our December 2026 reconstruction splits automatically into permanent stone (green), the new GTC26 monument (cyan), and removable clutter (red).
+:::
+:::
+
+### Reconstructing *Justice* and *Reason* From Archival Photography & 3D Foundation Models
+
+And what about the monumental bronze sculptures—*Justice* (*Liberty of Worship*) on the north pedestal and *Reason* (*The Voice of Reason*) on the south pedestal, designed by sculptor Adolph Alexander Weinman and dedicated in 1947? Sitting high on granite pedestals more than 20 meters away from our walkaround loop, they appeared at tiny resolution (~110 pixels across) and from only a narrow front-facing slice in our handheld footage, with barely a handful of airborne LiDAR points hitting their dark bronze surfaces.
+
+To recover their full sculptural forms without guessing, we assembled **26 vetted public and archival photographs**—including **12 verified views of *Justice*** and **6 of *Reason*** drawn from Carol M. Highsmith's high-resolution public-domain DSLR photography and **[Library of Congress Historic American Buildings Survey (HABS DC-860)](https://www.loc.gov/pictures/)** large-format view-camera plates [@loc_habs_dc860] (after filtering out 32 unrelated search false positives). That gave us a **20×–30× resolution jump** and revealed both the front and back faces our pocket camera could never reach.
+
+We then ran a dedicated three-model 3D reconstruction pipeline to turn those archival photographs into metric bronze sculptures anchored onto their exact pedestals:
+
+1. **[VGGT-1B](https://github.com/facebookresearch/vggt)** [@wang2025vggt] (Visual Geometry Grounded Transformer) registered the uncalibrated historical and DSLR photos directly into the meter-scale coordinate frame of our handheld video and 10-year LiDAR scan in under 10 seconds—carefully unlocking vertical shift calibration *only* on the archival tilt-shift view-camera plates so their architectural perspective wouldn't distort camera geometry.
+2. **[Hunyuan3D 2.0 Multi-View (Hunyuan3D-2mv)](https://github.com/Tencent/Hunyuan3D-2)** [@hunyuan3d2025] generated clean, watertight 3D bronze meshes (~75,000 triangles per sculpture, shape-only in ~13 seconds each) from **SAM 2.1** cutouts restricted strictly to verified canonical front and back angles—preventing the generative model from hallucinating geometry out of oblique views.
+3. **[nvdiffrast](https://github.com/NVlabs/nvdiffrast)** [@laine2020nvdiffrast] (NVIDIA's differentiable rasterizer) locked each reconstructed statue's final 3D pose and silhouette back onto the real archival photographs and granite pedestals, reaching **83%–90% silhouette overlap** across unseen viewpoints.
+
+::: {.story-figure}
+![](media/fig05_archival_osint_statues.jpg){fig-alt="Library of Congress HABS DC-860 archival plates, public photography, and reconstructed bronze Justice and Reason statues"}
+
+::: {.story-caption}
+**Borrowing from history + multi-view 3D foundation models:** Curated Library of Congress black-and-white HABS DC-860 plates (top-left) and high-resolution public photography (top-right) gave VGGT-1B, Hunyuan3D-2mv, and nvdiffrast a 20×–30× resolution boost to reconstruct the full bronze *Justice* and *Reason* sculptures (bottom).
+:::
+:::
+
+---
+
+## Chapter 3: The Detour That Didn't Work — and the Hybrid Breakthrough {#chapter-3-the-detour-that-didnt-work--and-the-hybrid-breakthrough}
+
+At this point we had a photorealistic, metrically scaled 3D Gaussian Splat of the plaza. There was just one catch: **robots can't walk on clouds of glowing splats.** A physics simulator needs solid surfaces, friction, and obstacle distances.
+
+So we tried the textbook path first: convert the scene into a **traditional textured 3D game mesh** (like an asset in a video game) with standard physically-based (PBR) materials.
+
+**It looked terrible.**
+
+Microscopic 1–2 cm bumps in the reconstructed stonework caused automatic UV unwrapping to shatter flat granite plazas into thousands of tiny texture shards—what we ended up calling **"UV confetti"**—wasting over 65% of our 4K texture budget on empty seams. When we rendered the result, the crisp green GTC26 letters turned blotchy and the granite steps broke into patchy holes.
+
+::: {.story-figure}
+![](media/fig06_detour_mesh_vs_hybrid.jpg){fig-alt="Comparison of failed textured PBR mesh with UV confetti versus 596 FPS Hybrid SimReady 3DGS with invisible physics"}
+
+::: {.story-caption}
+**The honest dead-end that unlocked the real solution:** Trying to bake the outdoor plaza into a traditional textured mesh (top-left) produced blotchy letters and torn stone because bumpy surface scans shattered the texture atlas into noisy UV "confetti" (bottom-left). Pivoting to a **Hybrid SimReady** scene—photorealistic 3DGS for the eyes plus an invisible physics mesh for the robots—preserved razor-sharp 596 FPS visuals (top-right) and a spotless car-free street (bottom-right).
+:::
+:::
+
+::: {.lesson-box}
+**The Turning Point:** Instead of forcing one 3D representation to do two conflicting jobs, we decoupled them inside **[OpenUSD](https://openusd.org/) 26.11**:
+
+- **What your eyes (and robot cameras) see:** Our cleaned, Hilbert-ordered **3D Gaussian Splat** accelerated with **NVIDIA [fVDB](https://www.openvdb.org/)** [@williams2024fvdb], rendering at **596 frames per second**.
+- **What the robots feel:** An **invisible static physics collider** plus a **5-centimeter 3D distance field (ESDF)** telling every robot exactly how far it is from the GTC26 sign, the fountain, the statues, and the 14th Street curb.
+:::
+
+---
+
+## Chapter 4: What Only Showed Up in Motion {#chapter-4-what-only-showed-up-in-motion}
+
+Before inviting any robots onto the plaza, we locked an immutable backup and rendered full **1080p at 60 fps** virtual camera flybys sweeping low around the GTC26 sign, orbiting behind the fountain, and crouching down to **30 centimeters off the ground**—a tiny robot's eye view.
+
+Watching the scene in motion immediately exposed four glitches we had completely missed in static screenshots:
+
+- The viewer's default 100 m clipping plane was chopping off distant federal buildings into black voids.
+- A wispy leftover cloud was still hovering over the northwest edge of the plaza.
+- Looking upward from 30 cm off the ground revealed a black hole directly overhead in the sky (because handheld cameras rarely point straight up!).
+- Most critically for robotics: the granite walking apron still had **up to 8.1 cm of tiny surface ripples** from 3D meshing—barely noticeable to human eyes, but ankle-breaking boulders for a 25-centimeter bipedal robot.
+
+We surgically pruned just **0.21%** of the splats to erase the floating cloud, added a seamless 360° overcast sky cap overhead, raised the viewing distance to 500 meters, and mathematically **flattened the granite walking apron to our 10-year LiDAR ground plane—dropping surface ripple from 8.12 cm down to 0.0000 mm** while keeping every real 3D curb, step, and obstacle intact.
+
+```{=html}
+<figure class="story-compare" data-compare>
+  <div class="story-compare-wrap">
+    <div class="story-compare-badges" aria-hidden="true">
+      <span class="story-compare-badge story-compare-badge-left">Before · Floating Mist</span>
+      <span class="story-compare-badge story-compare-badge-right">After · 0.21% Pruned</span>
+    </div>
+    <div class="story-compare-stage">
+      <div class="story-compare-layer story-compare-after">
+        <img src="media/fig07a_mist_after.jpg" alt="After flyby polish: floating northwest mist pruned surgically without touching the real stonework" loading="lazy" />
+      </div>
+      <div class="story-compare-layer story-compare-before">
+        <img src="media/fig07a_mist_before.jpg" alt="Before flyby polish: wispy floating mist cloud hovering over the northwest edge of the plaza" loading="lazy" />
+      </div>
+      <div class="story-compare-divider" aria-hidden="true"><span class="story-compare-handle">↔</span></div>
+      <input class="story-compare-slider" type="range" min="0" max="100" value="50" aria-label="Compare Before · Floating Mist and After · 0.21% Pruned" />
+    </div>
+  </div>
+  <figcaption class="story-caption">
+    <strong>Motion reveals everything (Mist Pruning):</strong> Drag across the northwest plaza edge to see how pruning just 0.21% of the splats erased the floating cloud while leaving every architectural detail untouched.
+  </figcaption>
+</figure>
+```
+
+```{=html}
+<figure class="story-compare" data-compare>
+  <div class="story-compare-wrap">
+    <div class="story-compare-badges" aria-hidden="true">
+      <span class="story-compare-badge story-compare-badge-left">Before · Black Sky Hole</span>
+      <span class="story-compare-badge story-compare-badge-right">After · 360° Sky Cap</span>
+    </div>
+    <div class="story-compare-stage">
+      <div class="story-compare-layer story-compare-after">
+        <img src="media/fig07b_skycap_after.jpg" alt="After flyby polish: 30 cm robot-eye view sealed with a seamless 360-degree overcast sky cap" loading="lazy" />
+      </div>
+      <div class="story-compare-layer story-compare-before">
+        <img src="media/fig07b_skycap_before.jpg" alt="Before flyby polish: 30 cm robot-eye view looking upward into a black sky gap overhead" loading="lazy" />
+      </div>
+      <div class="story-compare-divider" aria-hidden="true"><span class="story-compare-handle">↔</span></div>
+      <input class="story-compare-slider" type="range" min="0" max="100" value="50" aria-label="Compare Before · Black Sky Hole and After · 360° Sky Cap" />
+    </div>
+  </div>
+  <figcaption class="story-caption">
+    <strong>Robot-eye sky seal (30 cm off the ground):</strong> Drag to compare the overhead black void from a tiny biped's perspective against our seamless 360° overcast sky cap.
+  </figcaption>
+</figure>
+```
+
+---
+
+## Chapter 5: Before & After — First 3DGS to Final SimReady World {#chapter-5-before--after--first-3dgs-to-final-simready-world}
+
+Drag across both camera angles below to compare our **very first raw handheld 3DGS** straight against the **final 596 FPS SimReady world**:
+
+```{=html}
+<figure class="story-compare" data-compare>
+  <div class="story-compare-wrap">
+    <div class="story-compare-badges" aria-hidden="true">
+      <span class="story-compare-badge story-compare-badge-left">First 3DGS · Raw Handheld</span>
+      <span class="story-compare-badge story-compare-badge-right">Final 3DGS · SimReady 596 FPS</span>
+    </div>
+    <div class="story-compare-stage">
+      <div class="story-compare-layer story-compare-after">
+        <img src="media/compare_first_vs_final_gtc26_hero_after.jpg" alt="Final 596 FPS SimReady 3D Gaussian Splat of the GTC26 sign and Straus Memorial fountain with zero ghosts, sharp granite inscription, and clean bronze statue" loading="lazy" />
+      </div>
+      <div class="story-compare-layer story-compare-before">
+        <img src="media/compare_first_vs_final_gtc26_hero_before.jpg" alt="First raw handheld-only 3D Gaussian Splat of the GTC26 sign and Straus Memorial fountain showing ghostly pedestrians, smeared pavers, and dark streaks" loading="lazy" />
+      </div>
+      <div class="story-compare-divider" aria-hidden="true"><span class="story-compare-handle">↔</span></div>
+      <input class="story-compare-slider" type="range" min="0" max="100" value="50" aria-label="Compare First 3DGS · Raw Handheld and Final 3DGS · SimReady 596 FPS (GTC26 Hero View)" />
+    </div>
+  </div>
+  <figcaption class="story-caption">
+    <strong>First 3DGS vs. Final 3DGS (GTC26 Hero View):</strong> Drag the slider across the plaza to watch walking ghosts on the left, the phantom behind the <code>26</code>, dark voids behind the fountain, and blurred stone lettering snap into our final production 3DGS.
+  </figcaption>
+</figure>
+```
+
+```{=html}
+<figure class="story-compare" data-compare>
+  <div class="story-compare-wrap">
+    <div class="story-compare-badges" aria-hidden="true">
+      <span class="story-compare-badge story-compare-badge-left">First 3DGS · Raw Handheld</span>
+      <span class="story-compare-badge story-compare-badge-right">Final 3DGS · SimReady 596 FPS</span>
+    </div>
+    <div class="story-compare-stage">
+      <div class="story-compare-layer story-compare-after">
+        <img src="media/compare_first_vs_final_plaza_after.jpg" alt="Final 596 FPS SimReady 3D Gaussian Splat from the exact same elevated plaza angle with restored granite pavers, pruned mist, and clean federal facade" loading="lazy" />
+      </div>
+      <div class="story-compare-layer story-compare-before">
+        <img src="media/compare_first_vs_final_plaza_before.jpg" alt="First raw handheld-only 3D Gaussian Splat from an elevated plaza overview showing torn stone edges, floating mist, and dark voids" loading="lazy" />
+      </div>
+      <div class="story-compare-divider" aria-hidden="true"><span class="story-compare-handle">↔</span></div>
+      <input class="story-compare-slider" type="range" min="0" max="100" value="50" aria-label="Compare First 3DGS · Raw Handheld and Final 3DGS · SimReady 596 FPS (Elevated Plaza Overview)" />
+    </div>
+  </div>
+  <figcaption class="story-caption">
+    <strong>First 3DGS vs. Final 3DGS (Elevated Plaza Overview):</strong> Drag across the full plaza to compare the initial handheld reconstruction against the final Difix3D+-repaired, 10-year GEOINT-aligned, mist-pruned scene.
+  </figcaption>
+</figure>
+```
+
+And here is the entire 8-stage visual transformation compressed into an 18-second evolution reel:
+
+::: {.story-figure}
+<div class="video-badge-bar">
+  <span><span class="video-pill">Evolution Reel · 18s</span> &nbsp;From 3-Minute Pocket Video to 1,024 Microducks</span>
+  <span>720p · 30 fps · 8 Stages</span>
+</div>
+<video controls playsinline preload="metadata" poster="media/scene_evolution_poster.jpg">
+  <source src="media/scene_evolution_web.mp4" type="video/mp4" />
+  Your browser does not support embedded MP4 video.
+</video>
+
+::: {.story-caption}
+**Scene Evolution Time-Lapse (18s · 720p · 30 fps · 8 Stages):** Watch the Oscar S. Straus Memorial & GTC26 entrance transform step-by-step from our raw handheld reconstruction through Difix3D+, 10-year car-free D.C. aerials, the traditional mesh detour, our 596 FPS Hybrid SimReady pivot, and finally the arrival of 1,024 Pollen Robotics Microducks.
+:::
+:::
+
+---
+
+## Chapter 6: Meet the Pollen Robotics Microducks (and Teaching Them to Fall) {#chapter-6-meet-the-pollen-robotics-microducks-and-teaching-them-to-fall}
+
+Now for the fun part: bringing real simulated robots to the entrance of GTC DC inside **NVIDIA Isaac Sim 6.1** and **[Isaac Lab-Arena](https://github.com/isaac-sim/IsaacLab-Arena)** [@nvidia2025isaaclab].
+
+Better yet, **Isaac Sim 6.1 rendered our native OpenUSD 3D Gaussian Splat right out of the box**—no awkward file conversions, paired with a single soft overcast dome light so the robots' physical shading matched the real D.C. sky naturally.
+
+For the stars of the show, we brought in the **[Microduck](https://github.com/pollen-robotics/microduck)** from **Pollen Robotics** (now part of Hugging Face) [@pollen2025microduck]—a charming **~25 cm, ~800 g** bipedal robot with 15 motors, expressive yellow feet, and a bright camera head. Its entire Reinforcement Learning stack is open on GitHub ([microduck_rl](https://github.com/pollen-robotics/microduck_rl)) and Hugging Face ([pre-trained policies](https://huggingface.co/pollen-robotics/microduck-policies)), paired with official SimReady USD assets from NVIDIA's [Isaac Lab](https://github.com/isaac-sim/IsaacLab).
+
+```{=html}
+<section class="embed-sim-card" data-embed-sim="pollen-microduck" data-embed-src="https://pollen-robotics-microduck-simulator.hf.space/" data-embed-title="Interactive Pollen Robotics Microduck Simulator">
+  <p class="embed-sim-eyebrow">Hugging Face Spaces · Pollen Robotics</p>
+  <div class="embed-sim-title" role="heading" aria-level="3">Interactive Pollen Robotics Microduck Simulator</div>
+  <div class="embed-sim-body">
+    <p>Want to drive a real Reinforcement-Learning-controlled Microduck right now? Click below to load Pollen Robotics' official browser simulator directly inside this page (served client-side from Hugging Face Spaces — nothing loads until you click), or open it in a dedicated tab.</p>
+  </div>
+  <div class="embed-sim-actions">
+    <button type="button" class="embed-sim-launch" data-embed-launch>Launch Live Simulator</button>
+    <button type="button" class="embed-sim-close" data-embed-close hidden>Close Simulator</button>
+    <a class="embed-sim-external" href="https://huggingface.co/spaces/pollen-robotics/microduck-simulator" target="_blank" rel="noopener noreferrer">Open in New Tab →</a>
+  </div>
+  <div class="embed-sim-notice" data-embed-notice hidden>
+    WebGL was not detected in this browser. You can still try launching the simulator or open it directly on Hugging Face Spaces.
+  </div>
+  <div class="embed-sim-stage" data-embed-stage hidden></div>
+</section>
+```
+
+::: {.story-figure}
+![](media/fig08_meet_microduck.jpg){fig-alt="Pollen Robotics Microducks validated on a flat RL training grid and deployed outside the GTC26 monument sign"}
+
+::: {.story-caption}
+**From flat training grid to Washington, D.C.:** First we verified Pollen Robotics' pre-trained RL walking policy on a clean flat grid (left — 100% standing and walking survival across 64 parallel robots), then placed our first squad of 8 Microducks directly in front of the GTC26 monument sign (right).
+:::
+:::
+
+Putting real tiny bipeds on a real reconstructed plaza immediately handed us **two classic robotics surprises**:
+
+1. **The microscopic trapdoor:** A tall humanoid robot stepped across our granite floor without noticing a thing—yet four of our tiny Microducks suddenly sank through the stone! Their little 5 cm feet had found microscopic single-sided gaps left behind by 3D mesh decimation. Layering an invisible, watertight safety slab flush with our 10-year LiDAR ground plane sealed every single gap without altering a single visual pixel or losing the real 14th Street curb drop-off.
+2. **Why our ducks couldn't do push-ups at first:** When we dropped the first Microducks from mid-air, they flopped hopelessly on their backs. Inspecting the robot's 3D asset revealed why: the lightweight walking model only had **3 collision shapes** (just the bottoms of its feet!). When it tipped over, its head and torso had nothing to push against. Switching to the **full-contact model—with 70 whole-body collision shapes** across its shell, head, hips, legs, and servo housings—gave the robot a real body to push off the granite.
+
+To make recovery smooth and reliable, we coordinated **two RL policies** per duck from Pollen Robotics' [policy repository](https://huggingface.co/pollen-robotics/microduck-policies):
+
+- A **walking & steering policy** for normal waddling.
+- A **stand-up recovery policy** that kicks in automatically whenever a duck tilts past 40° or drops below 7.5 cm.
+- And one small, remarkably human touch: once a duck pops back onto its feet, we give it a **0.4-second "catch your breath" settle pause** before handing control back to the walking policy—eliminating **100% of post-recovery stumbles!**
+
+::: {.story-figure}
+![](media/fig09_fall_recovery_sequence.jpg){fig-alt="Four-frame fall and push-up recovery sequence of 12 full-contact Microducks outside GTC26"}
+
+::: {.story-caption}
+**Fall, push-up, pause, waddle:** Dropping 12 full-contact Microducks onto the granite apron in front of GTC26. Within 2.4 seconds, 8 of 12 are already back on their feet; by 7.2 seconds, 11 of 12 (92%) have cleanly recovered with zero post-recovery stumbles.
+:::
+:::
+
+---
+
+## Chapter 7: Scaling From 24 Robots to a 1,024-Microduck Downpour {#chapter-7-scaling-from-24-robots-to-a-1024-microduck-downpour}
+
+Once 12 and then **24 Microducks** were dropping in two waves onto the plaza—recovering **96% of the time in a median of just 1.08 seconds** and steering themselves around the green GTC26 sign and Straus Fountain using our GPU obstacle map—we asked the obvious question:
+
+*If GTC DC was missing robots out front, what happens if we turn it up to **1,024**?*
+
+Two walls immediately hit us—and both had wonderfully clean engineering fixes:
+
+1. **The Robot Brain Bottleneck (~2,500× Speedup):** The exported ONNX RL policies were built to run one robot at a time on the CPU. Looping through 1,024 robots on the CPU took ~150 milliseconds per step—way too slow. By compiling the tiny neural network straight into a zero-copy GPU PyTorch module, we evaluated **all 1,024 robot brains simultaneously in 0.064 milliseconds**—roughly **2,500× faster**, with identical numerical outputs.
+2. **The 224-Million-Pair Collision Pile-Up:** Spawning 1,024 full-contact robots (each with 70 colliders = **71,680 live rigid-body colliders**) in one tight cluster overflowed the physics broadphase on frame zero with over 224 million overlapping collision pairs. Staging the flock on an out-of-sight holding deck 120 meters overhead and releasing randomized individual Microducks continuously over 18 seconds—each targeted to a collision-free drop zone computed from our 3D distance map—eliminated every single physics error.
+
+That gave us a clean, physics-stable 1,024-robot downpour—and set up our final challenge: turning a raw simulation render and a handheld walkaround into one seamless, cinema-ready film.
+
+::: {.story-figure}
+![](media/fig10_scale_24_to_1024.jpg){fig-alt="Scaling from 24 Microducks to a continuous 1,024-Microduck downpour around the GTC26 sign in Isaac Sim"}
+
+::: {.story-caption}
+**From parade to downpour:** Top row shows our 24-Microduck two-wave showcase (96% autonomous recovery). Bottom row scales the exact same scene and camera path to **1,024 full-contact Microducks** raining continuously from 4.5 to 9.5 meters—landing, doing push-ups in a median of 1.26 seconds, and swarming autonomously around the GTC26 monument with zero physics errors.
+:::
+:::
+
+---
+
+## Chapter 8: Directing the Final Cut With Agentic Blender — Shot Fixes, the Invisible Wipe & AI Music {#chapter-8-directing-the-final-cut-with-agentic-blender--shot-fixes-the-invisible-wipe--ai-music}
+
+Having 1,024 Microducks pouring into a photorealistic 3D Gaussian Splat inside Isaac Sim was thrilling—but a raw simulation clip still isn't a finished movie. Next to real camera footage, a simulation render looks slightly too smooth, lacks real sensor grain, and has no natural bridge connecting it back to the moment we walked up to GTC DC with a pocket camera.
+
+Instead of spending days manually nudging keyframes on a timeline, we handed both the raw handheld video and the 60-second sweeping crane simulation to **Agentic Blender**—our AI-directed **Blender** Video Sequence Editor workflow. Rather than running one monolithic script, **Tarfy** organized Agentic Blender like a small post-production crew: a **VFX & footage engineer** handling segmentation and optical matching, an **audio engineer** editing and mastering the score, an **independent visual QA reviewer** auditing frame-by-frame contact sheets, and a **timeline producer** assembling and rendering the final Blender project.
+
+### Turning a Passing Pedestrian Into a Living Real-to-Sim Wipe
+
+Reviewing the original handheld walkaround frame by frame, we spotted an unscripted gift: a pedestrian in a dark charcoal sweater walking right across our lens directly in front of the green GTC26 sign for less than a second (40 frames).
+
+That gave us an idea far better than a cheesy fade or digital dissolve: **use the passing pedestrian himself as a living wipe curtain.**
+
+Using **SAM 2.1**, Agentic Blender segmented the pedestrian across all 40 transition frames with a soft 1.5-pixel feathered matte (choked slightly inward so zero bright halo bled onto his dark sweater) and tucked a smooth vertical wipe line strictly inside his silhouette. As his trailing shoulder swept leftward past the letters, the real Washington, D.C. plaza vanished behind him and our reconstructed 3DGS world took over—holding the illusion for one calm, empty second before the first Microducks suddenly drop from the sky.
+
+### The Five Shot Fixes That Made the Transition Invisible
+
+A naive cut between real footage and 3DGS gives itself away instantly. Frame-by-frame visual audits uncovered **five subtle optical mismatches** between our real camera and the simulation—and Agentic Blender fixed every one of them using deterministic, non-AI signal processing (zero neural upscaling or hallucinated frames on the ducks or stonework):
+
+1. **Sub-2-Pixel Perspective Lock:** As the pedestrian passed closely, the handheld camera operator subtly sidestepped by 14–21 pixels, and the pocket lens carried slight barrel scaling. Masking out the moving person, Agentic Blender solved per-frame SIFT/RANSAC homographies to lock the simulation onto the real plaza within **1.64 pixels**, then smoothly eased the alignment warp back to native 3DGS over the next 0.8 seconds.
+2. **Taming Auto-Exposure & Auto-Focus Hunt:** As the dark sweater filled the frame, the real camera's auto-exposure jumped brighter while its autofocus briefly blurred the background. Tracking an unoccluded patch of stone architecture, Agentic Blender stabilized the real plate's exposure curve—and timed the wipe so the camera's blurry autofocus recovery frames were **100% replaced by razor-sharp 3DGS**.
+3. **Matching Sharpness, Highlights & Real Sensor Grain:** Compared side by side, the raw 3DGS render was slightly darker on the green GTC26 highlights, ~2.9× softer, and ~26% *too clean* (missing natural camera noise). We lifted the highlights slightly, added gentle contrast-adaptive sharpening, and layered subtle temporal sensor grain matched to the real camera so both sides of the wipe shared the exact same tactile texture.
+4. **Unified Cinema Color Grade & Optical Focus Polish:** Both the real opening and simulated finale passed through one shared cinema contrast S-curve and warm architectural grade, paired with light upper-horizon shallow depth of field on the backside street pass while keeping the sweeping crane finale 100% tack-sharp edge to edge.
+5. **Zero-Clutter Clean Frame:** We stripped all subtitles and on-screen graphics so the footage speaks for itself, and embedded a crisp 1080p cover thumbnail directly inside the final video file.
+
+::: {.story-figure}
+![](media/fig11_agentic_blender_wipe.jpg){fig-alt="Four-stage Agentic Blender real-to-sim wipe showing the SAM 2.1 pedestrian matte, mid-wipe lock, pure 3DGS handoff, and Microduck beat drop"}
+
+::: {.story-caption}
+**How the invisible handoff works:** Agentic Blender segments the passing pedestrian with SAM 2.1 (1), hides the wipe boundary inside his dark sweater while locking the 3DGS perspective within 1.64 pixels (2), hands off into a grain- and exposure-matched simulated plaza that looks indistinguishable from the real camera (3), and triggers the 1,024-Microduck rain right on the musical beat drop (4).
+:::
+:::
+
+### The AI Music Process: Composing & Beat-Locking *"It's Raining Robots"*
+
+Sound turned out to matter just as much as the visuals. In an early simulation-only cut, we tested classic public-domain orchestral music—a fun contrast, but too polite for the moment a real-world street walk suddenly erupts into a thousand falling robots.
+
+So we went through a proper musical production loop instead:
+
+- **Generating the Original Song:** We generated our own upbeat disco-inspired track—**"It's Raining Robots"** (135 BPM, F minor)—using **[Soundverse AI](https://www.soundverse.ai/)** [@soundverse_ai].
+- **Structuring a 4.5-Minute Track to a 58-Second Film:** A full generated song rarely lands its big chorus right on frame 750. Agentic Blender's audio stage analyzed the 135 BPM beat grid and built a custom **double-chorus edit with zero beat error**:
+  - The disco intro plays under our real walkaround, swelling smoothly across the final brass bar right as the pedestrian steps in front of the sign.
+  - On the exact downbeat where his shoulder uncovers the simulated plaza, the edit splices directly into the full unbroken first chorus (*"Hallelujah, it's raining robots!"*)—timing the lyric *"...it's raining ROBOTS!"* to the exact frame the first Microducks drop into view.
+  - A second beat-locked splice stitches Chorus 1 seamlessly into Chorus 2 in the same key with zero clicks or tempo drift, closing with a smooth 4-second fade-out landing cleanly on the final crane frame at 58.2 seconds.
+- **Real Plaza Ambience & Broadcast Mastering:** Rather than muting the real world completely, we kept the authentic D.C. street ambience tucked softly beneath the intro (high-passed to clear low rumble away from the disco kick), faded it cleanly into silence right across the pedestrian wipe, and mastered the final stereo mix to broadcast loudness (-14.7 LUFS).
+
+### The Journey by the Numbers
+
+| Milestone | What Changed | Outcome |
+| :--- | :--- | :--- |
+| **Raw Handheld Video** | 177.7 s walkaround on a DJI Osmo Pocket 3 (1080p60) | Crisp at eye level, but ghostly pedestrians & torn aerial views |
+| **SAM 2.1 + Difix3D+** | Video person masking + novel-view diffusion repair | Ghost-free plaza & smooth bird's-eye granite pavers |
+| **10-Year D.C. GEOINT + OSINT** | 5 LiDAR scans, 6 aerial epochs, GIS & Library of Congress plates | 100% car-free 14th Street, survey-grade meter scale, reconstructed bronze statues |
+| **PBR Mesh Detour → Hybrid Pivot** | Dropped patchy game mesh; paired fVDB 3DGS + invisible physics | **596 FPS** photorealistic visuals + **0.0000 mm** smoothed walking floor |
+| **24-Microduck Wave (Isaac Sim 6.1)** | 70-collider full-contact Microduck + hysteretic RL recovery | **96% autonomous stand-up** in **1.08 s**, roaming around GTC26 |
+| **1,024-Microduck Continuous Rain** | Zero-copy GPU MLP (~2,500× faster) + staged release (71,680 colliders) | **~70–72% recovery** even from 4.5–9.5 m drops, **0 physics crashes** |
+| **Agentic Blender Final Cut** | SAM 2.1 pedestrian wipe (1.64 px lock), optical shot fixes & beat-locked Soundverse AI score | Seamless 58.2 s real-to-sim film, zero text clutter, broadcast-mastered audio |
+
+---
+
+## Gear, Open Data & Open-Source Stack Used
+
+If you want to try recreating a neighborhood landmark—or test-drive a Microduck yourself—here is the exact stack behind this post:
+
+| Component | Exact Tool / Hardware / Dataset | Where to Get or Explore It |
+| :--- | :--- | :--- |
+| **Handheld Camera** | **DJI Osmo Pocket 3** | [DJI Product Page](https://www.dji.com/osmo-pocket-3) |
+| **3D Gaussian Splatting** | **gsplat** (open-source CUDA 3DGS library) | [gsplat GitHub](https://github.com/nerfstudio-project/gsplat) · [gsplat.studio](https://www.gsplat.studio/) |
+| **Dynamic Masking & View Repair** | **Meta SAM 2.1** & **NVIDIA Difix3D+** | [SAM 2](https://github.com/facebookresearch/sam2) · [Difix3D+ Project](https://research.nvidia.com/labs/toronto-ai/difix3d/) · [Difix3D GitHub](https://github.com/nv-tlabs/Difix3D) |
+| **Statue 3D Reconstruction** | **VGGT-1B**, **Hunyuan3D-2mv** & **nvdiffrast** | [VGGT](https://github.com/facebookresearch/vggt) · [Hunyuan3D-2](https://github.com/Tencent/Hunyuan3D-2) · [nvdiffrast](https://github.com/NVlabs/nvdiffrast) |
+| **Public Geospatial Data** | **Open Data DC (OCTO)** — LiDAR (2015–2024), 8 cm aerials & GIS | [opendata.dc.gov](https://opendata.dc.gov/) |
+| **Archival Photography** | **Library of Congress HABS DC-860** (Oscar S. Straus Memorial) | [Library of Congress Prints & Photographs](https://www.loc.gov/pictures/) |
+| **High-Speed Rendering & Scene Format** | **NVIDIA fVDB** + **OpenUSD 26.11** | [openvdb.org](https://www.openvdb.org/) · [openusd.org](https://openusd.org/) |
+| **Bipedal Robot & RL Policies** | **Pollen Robotics Microduck** (~25 cm, 15 motors) | [Microduck Hardware](https://github.com/pollen-robotics/microduck) · [Microduck RL](https://github.com/pollen-robotics/microduck_rl) · [Pre-trained Policies](https://huggingface.co/pollen-robotics/microduck-policies) · [Try Live in Browser](https://huggingface.co/spaces/pollen-robotics/microduck-simulator) |
+| **Physics Simulation** | **NVIDIA Isaac Sim 6.1**, **Isaac Lab** & **Isaac Lab-Arena** | [Isaac Lab](https://github.com/isaac-sim/IsaacLab) · [Isaac Lab-Arena](https://github.com/isaac-sim/IsaacLab-Arena) |
+| **Video Compositing & AI Soundtrack** | **Blender** (real-to-sim wipe & mastering) + **Soundverse AI** (*"It's Raining Robots"*) | [blender.org](https://www.blender.org/) · [soundverse.ai](https://www.soundverse.ai/) |
+| **GPU Compute** | **NVIDIA RTX PRO 6000 Blackwell** | Workstation GPU |
+
+---
+
+## What a Thousand Falling Ducks Taught Us About Physical AI
+
+Fixing a "robot shortage" outside GTC DC was undeniably fun—but there is one detail we saved for the end:
+
+**This entire project was built by a single person in just a few hours.**
+
+Not a 15-person robotics and VFX studio. Just one person, a pocket camera, and an AI coding agent (**Antigravity**) running on **Tarfy**—running the full Real2Sim pipeline end-to-end, from digging through 10 years of Washington, D.C. government archives and Library of Congress plates to simulating 1,024 Microducks and editing the final film.
+
+My job wasn't hand-writing every script or hunting through logs at 2 a.m. It was **human-governed, agent-executed**: I set the creative direction, reviewed the visual proofs, and approved the big calls—like ditching the blotchy game mesh or turning a passing pedestrian into our transition curtain. Meanwhile, **Tarfy** turned Antigravity from a generic coding agent into a disciplined Physical AI engineer—catching errors automatically, inspecting what actually broke, and improving its own workflow step by step instead of vibe-coding broken simulations.
+
+Look back at how the system caught real failures along the way—and corrected itself instead of guessing:
+
+- The **camera reconstruction** looked great in still photos—until an automated motion flyby caught sky holes and clipping planes and pruned only the bad splats.
+- The **geospatial data** seemed safest if you grabbed the newest year—until visual auditing caught 2025's deep shadows and road construction and switched to a clean five-year median.
+- The **simulation mesh** looked smooth to a tall humanoid—until tiny 5-centimeter robot feet fell through microscopic gaps, triggering a watertight floor seal grounded to 10-year LiDAR.
+- The **robot policy** looked broken when ducks couldn't stand up—until asset inspection proved the RL brain was fine and swapped the 3-collider model for the 70-collider full-contact body.
+- The **final real-to-sim cut** looked seamless on paper—until frame-by-frame visual QA caught camera exposure swings, focus hunting, and grain mismatches and corrected them pixel by pixel.
+
+That is the hidden reality of Physical AI: **robot policy failures are usually workflow failures long before they are model failures.** They happen in the cracks between cameras, 3D geometry, physics, and learned policies—and teams routinely burn days and GPU budgets launching blind retrains before finding out the real culprit was a 5-centimeter floor gap or a missing collider.
+
+That is what we are building at **Tarfy**: the layer that sits above your robotics stack, catching workflow failures before you waste compute, pinpointing *why* something actually broke, and giving both small teams and AI agents the discipline to build, debug, and ship Physical AI systems in hours instead of weeks.
+
+And sometimes, the best way to prove it works is to notice a conference entrance is missing robots, take a three-minute walk with a pocket camera, borrow ten years of city history, and drop a thousand tiny bipedal ducks from the sky.
+
+---
+
+*Building robots and tired of losing days debugging simulation, data, and policy failures? Visit [tarfycybernetics.com](https://tarfycybernetics.com) to see what we're building at Tarfy—or explore the rest of our engineering series on the Tarfy Blog.*
