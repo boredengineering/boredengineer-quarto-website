@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Renan Monteiro Barbosa">
+<meta name="dcterms.date" content="2026-12-09">
+<meta name="description" content="We walked up to NVIDIA GTC DC 2026 and felt like it was missing something — robots! — so we used a pocket camera and Tarfy’s toolkit to make it rain robots.">
+
+<title>Making It Rain – BoredEngineer</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../..//files/images/favicon.ico" rel="icon">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-464c469af65fd4f234d9866c9cca671e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-d28b267105034db7f123c43fdce3772f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-464c469af65fd4f234d9866c9cca671e.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+<meta property="og:type" content="article">
+<meta property="og:title" content="Making It Rain">
+<meta property="og:description" content="We walked up to NVIDIA GTC DC 2026 and felt like it was missing something — robots! — so we used a pocket camera and Tarfy’s toolkit to make it rain robots.">
+<meta property="og:image" content="./media/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Making It Rain">
+<meta name="twitter:description" content="We walked up to NVIDIA GTC DC 2026 and felt like it was missing something — robots! — so we used a pocket camera and Tarfy’s toolkit to make it rain robots.">
+<meta name="twitter:image" content="./media/og-image.png">
+
+
+<link rel="stylesheet" href="../../styles.css">
+<link rel="stylesheet" href="story.css">
+</head>
+
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top quarto-banner">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="../../index.html" class="navbar-brand navbar-brand-logo">
+    <img src="../../files/images/worker.png" alt="" class="navbar-logo light-content">
+    <img src="../../files/images/worker.png" alt="" class="navbar-logo dark-content">
+    </a>
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">BoredEngineer</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../blog.html"> 
+<span class="menu-text">Blog</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../sponsor.html"> 
+<span class="menu-text">Sponsor</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<header id="title-block-header" class="quarto-title-block default page-columns page-full">
+  <div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-body">
+      <h1 class="title">Making It Rain</h1>
+                  <div>
+        <div class="description">
+          We walked up to NVIDIA GTC DC 2026 and felt like it was missing something — robots! — so we used a pocket camera and Tarfy’s toolkit to make it rain robots.
+        </div>
+      </div>
+                          <div class="quarto-categories">
+                <div class="quarto-category">Physical-AI</div>
+                <div class="quarto-category">3D-Gaussian-Splatting</div>
+                <div class="quarto-category">Geospatial</div>
+                <div class="quarto-category">Robotics</div>
+                <div class="quarto-category">Isaac-Sim</div>
+                <div class="quarto-category">Reinforcement-Learning</div>
+              </div>
+                  </div>
+  </div>
+    
+  <div class="quarto-title-meta-author">
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-heading">Affiliations</div>
+    
+      <div class="quarto-title-meta-contents">
+      <p class="author">Renan Monteiro Barbosa </p>
+    </div>
+    <div class="quarto-title-meta-contents">
+          <p class="affiliation">
+              Tarfy Cybernetics
+            </p>
+          <p class="affiliation">
+              Bored Engineering
+            </p>
+        </div>
+    </div>
+
+  <div class="quarto-title-meta">
+
+        
+      <div>
+      <div class="quarto-title-meta-heading">Published</div>
+      <div class="quarto-title-meta-contents">
+        <p class="date">December 9, 2026</p>
+      </div>
+    </div>
+    
+      
+    </div>
+    
+  
+  </header><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">The Journey</h2>
+   
+  <ul class="collapse">
+  <li><a href="#chapter-1-turning-3-minutes-of-pocket-camera-footage-into-clean-3d" id="toc-chapter-1-turning-3-minutes-of-pocket-camera-footage-into-clean-3d" class="nav-link active" data-scroll-target="#chapter-1-turning-3-minutes-of-pocket-camera-footage-into-clean-3d">Chapter 1: Turning 3 Minutes of Pocket-Camera Footage Into Clean 3D</a></li>
+  <li><a href="#chapter-2-adding-10-years-of-geospatial-intelligence--archival-history" id="toc-chapter-2-adding-10-years-of-geospatial-intelligence--archival-history" class="nav-link" data-scroll-target="#chapter-2-adding-10-years-of-geospatial-intelligence--archival-history">Chapter 2: Adding 10 Years of Geospatial Intelligence &amp; Archival History</a></li>
+  <li><a href="#chapter-3-the-detour-that-didnt-work--and-the-hybrid-breakthrough" id="toc-chapter-3-the-detour-that-didnt-work--and-the-hybrid-breakthrough" class="nav-link" data-scroll-target="#chapter-3-the-detour-that-didnt-work--and-the-hybrid-breakthrough">Chapter 3: The Detour That Didn’t Work — and the Hybrid Breakthrough</a></li>
+  <li><a href="#chapter-4-what-only-showed-up-in-motion" id="toc-chapter-4-what-only-showed-up-in-motion" class="nav-link" data-scroll-target="#chapter-4-what-only-showed-up-in-motion">Chapter 4: What Only Showed Up in Motion</a></li>
+  <li><a href="#chapter-5-before--after--first-3dgs-to-final-simready-world" id="toc-chapter-5-before--after--first-3dgs-to-final-simready-world" class="nav-link" data-scroll-target="#chapter-5-before--after--first-3dgs-to-final-simready-world">Chapter 5: Before &amp; After — First 3DGS to Final SimReady World</a></li>
+  <li><a href="#chapter-6-meet-the-pollen-robotics-microducks-and-teaching-them-to-fall" id="toc-chapter-6-meet-the-pollen-robotics-microducks-and-teaching-them-to-fall" class="nav-link" data-scroll-target="#chapter-6-meet-the-pollen-robotics-microducks-and-teaching-them-to-fall">Chapter 6: Meet the Pollen Robotics Microducks (and Teaching Them to Fall)</a></li>
+  <li><a href="#chapter-7-scaling-from-24-robots-to-a-1024-microduck-downpour" id="toc-chapter-7-scaling-from-24-robots-to-a-1024-microduck-downpour" class="nav-link" data-scroll-target="#chapter-7-scaling-from-24-robots-to-a-1024-microduck-downpour">Chapter 7: Scaling From 24 Robots to a 1,024-Microduck Downpour</a></li>
+  <li><a href="#chapter-8-directing-the-final-cut-with-agentic-blender--shot-fixes-the-invisible-wipe--ai-music" id="toc-chapter-8-directing-the-final-cut-with-agentic-blender--shot-fixes-the-invisible-wipe--ai-music" class="nav-link" data-scroll-target="#chapter-8-directing-the-final-cut-with-agentic-blender--shot-fixes-the-invisible-wipe--ai-music">Chapter 8: Directing the Final Cut With Agentic Blender — Shot Fixes, the Invisible Wipe &amp; AI Music</a></li>
+  <li><a href="#gear-open-data-open-source-stack-used" id="toc-gear-open-data-open-source-stack-used" class="nav-link" data-scroll-target="#gear-open-data-open-source-stack-used">Gear, Open Data &amp; Open-Source Stack Used</a></li>
+  <li><a href="#what-a-thousand-falling-ducks-taught-us-about-physical-ai" id="toc-what-a-thousand-falling-ducks-taught-us-about-physical-ai" class="nav-link" data-scroll-target="#what-a-thousand-falling-ducks-taught-us-about-physical-ai">What a Thousand Falling Ducks Taught Us About Physical AI</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content quarto-banner-title-block" id="quarto-document-content" tabindex="-1">
+
+
+
+
+
+
+<p>When we walked up to the entrance of <strong>NVIDIA GTC DC 2026</strong>, there was this giant GTC sign that looked awesome — except for one tiny detail that bothered us immediately:</p>
+<p><strong>Where were all the robots?</strong></p>
+<div class="story-figure story-figure--compact">
+<div class="story-compact-caption">
+<p><strong>Our “lab”:</strong> conveniently located near the fridge.</p>
+</div>
+<div class="story-compact-media">
+<p><img src="media/tarfy_lab_02.jpeg" class="img-fluid" alt="Kitchen-table workstation beside a zip-tied shopping-basket computer rig on cardboard boxes, duct tape, wire cutters, and a green NVIDIA GTC pillow"></p>
+</div>
+<div class="story-compact-footnote">
+<p>Jokes aside, Tarfy shopping-basket rig is AI-generated — a tribute to Anton from Silicon Valley show;</p>
+</div>
+</div>
+<p>Sure, plenty of humanoids and robot dogs were waiting inside the expo hall. But out here at the front door it was just granite, pedestrians, and 14th Street traffic. Naturally, we did the only reasonable thing a robotics team could do: we pulled a pocket-sized <strong><a href="https://www.dji.com/osmo-pocket-3">DJI Osmo Pocket 3</a></strong><span class="citation" data-cites="dji_osmo_pocket_3"><sup>[<a href="#ref-dji_osmo_pocket_3" role="doc-biblioref">1</a>]</sup></span>, walked one quick <strong>3-minute circle</strong> around the sign, and went back to our lab to use <strong>Tarfy</strong> to add robots to the entrance ourselves.</p>
+<p>Not one robot. Not eight. <strong>1,024 tiny bipedal <a href="https://github.com/pollen-robotics/microduck">Pollen Robotics Microducks</a></strong>—raining from the sky.</p>
+<div class="story-figure">
+<div class="video-badge-bar">
+<p><span><span class="video-pill">Watch · 58s</span> &nbsp;Real-to-Sim Wipe: 1,024 Microducks (<em>“It’s Raining Robots”</em>)</span> <span>720p · Sound On · Isaac Sim 6.1</span></p>
+</div>
+<video controls="" playsinline="" preload="metadata" poster="media/microduck_rain_poster.jpg">
+<source src="media/microduck_rain_web.mp4" type="video/mp4">
+Your browser does not support embedded MP4 video.
+</video>
+<div class="story-caption">
+<p><strong>The final result (58s · 720p web cut · Sound On · Isaac Sim 6.1):</strong> Starting from the real DJI Osmo Pocket 3 walkaround, a passing pedestrian wipes the plaza straight into our reconstructed GTC26 entrance in NVIDIA Isaac Sim 6.1—where 1,024 open-source bipedal Microducks rain down with 71,680 physics colliders and zero crashes, scored by our own AI-generated song <em>“It’s Raining Robots”</em> (<a href="https://www.soundverse.ai/">Soundverse AI</a>).</p>
+<p>Prefer the full 1080p60 cut with adaptive streaming? <strong><a href="https://youtu.be/fBGisOK_w-g">Watch “Making It Rain” on YouTube →</a></strong></p>
+</div>
+</div>
+<p>Normally, three minutes of casual handheld footage is nowhere near enough to build a real robotics simulation: walking tourists leave ghostly smears, rooftops and high angles are missing, real-world scale is unknown, and robots cannot stand on a cloud of floating pixels. Pairing that tiny clip with <strong>10 years of public Washington, D.C. geospatial intelligence</strong>—and surviving a few honest engineering dead-ends along the way—is what made the Microduck rain possible.</p>
+<p>Here is the real, chapter-by-chapter journey of how we built it: <strong>what worked, what didn’t, the exact camera and open-source stack we used, and what a thousand falling ducks taught us about Physical AI.</strong></p>
+<div class="story-stats">
+<div class="story-stat">
+<div class="story-stat-num">
+<p>177.7 s</p>
+</div>
+<div class="story-stat-label">
+<p>Single handheld walkaround on a DJI Osmo Pocket 3 (1080p60)</p>
+</div>
+</div>
+<div class="story-stat">
+<div class="story-stat-num">
+<p>10 Years</p>
+</div>
+<div class="story-stat-label">
+<p>Open Data DC LiDAR, aerial imagery, GIS maps &amp; Library of Congress plates</p>
+</div>
+</div>
+<div class="story-stat">
+<div class="story-stat-num">
+<p>596 FPS</p>
+</div>
+<div class="story-stat-label">
+<p>Photorealistic 3D Gaussian Splat world + invisible smoothed physics floor</p>
+</div>
+</div>
+<div class="story-stat">
+<div class="story-stat-num">
+<p>1,024 Robots</p>
+</div>
+<div class="story-stat-label">
+<p>Full-contact Pollen Robotics Microducks raining, recovering &amp; roaming live</p>
+</div>
+</div>
+</div>
+<div class="journey-map">
+<div class="journey-map-title">
+<p>The 8-Chapter Progression</p>
+</div>
+<ol type="1">
+<li><strong><a href="#chapter-1-turning-3-minutes-of-pocket-camera-footage-into-clean-3d">3 Minutes of Handheld Video to Clean 3D</a></strong> — Capturing on a DJI Osmo Pocket 3, erasing pedestrians without deleting bronze statues, and repairing bird’s-eye blind spots.</li>
+<li><strong><a href="#chapter-2-adding-10-years-of-geospatial-intelligence--archival-history">10 Years of Geospatial Intelligence &amp; History</a></strong> — Why “newest” wasn’t cleanest, erasing every car on 14th Street, and reconstructing the bronze statues from archival plates.</li>
+<li><strong><a href="#chapter-3-the-detour-that-didnt-work--and-the-hybrid-breakthrough">The Detour That Didn’t Work</a></strong> — Watching a traditional 3D game mesh shatter into noisy “confetti,” and pivoting to a Hybrid SimReady design.</li>
+<li><strong><a href="#chapter-4-what-only-showed-up-in-motion">What Only Showed Up in Motion</a></strong> — The glitches that only appeared when we flew a 60 fps camera through the world, and flattening the granite floor to 0.0000 mm ripple.</li>
+<li><strong><a href="#chapter-5-before--after--first-3dgs-to-final-simready-world">Before &amp; After — First 3DGS to Final SimReady World</a></strong> — Interactive side-by-side sliders jumping straight from our raw handheld 3DGS to the final 596 FPS SimReady environment, plus the 18-second evolution reel.</li>
+<li><strong><a href="#chapter-6-meet-the-pollen-robotics-microducks-and-teaching-them-to-fall">Meet the Pollen Robotics Microducks</a></strong> — Teaching 25 cm bipedal robots to walk, fall, do push-ups, pause, and walk again using Reinforcement Learning.</li>
+<li><strong><a href="#chapter-7-scaling-from-24-robots-to-a-1024-microduck-downpour">Scaling to a 1,024-Robot Downpour</a></strong> — Moving the robot brain onto the GPU (~2,500× faster) and solving a 224-million-pair physics bottleneck.</li>
+<li><strong><a href="#chapter-8-directing-the-final-cut-with-agentic-blender--shot-fixes-the-invisible-wipe--ai-music">Directing the Final Cut With Agentic Blender</a></strong> — Turning a passing pedestrian into a living real-to-sim wipe, fixing hidden camera mismatches, and beat-locking our AI-generated soundtrack.</li>
+</ol>
+</div>
+<hr>
+<section id="chapter-1-turning-3-minutes-of-pocket-camera-footage-into-clean-3d" class="level2">
+<h2 class="anchored" data-anchor-id="chapter-1-turning-3-minutes-of-pocket-camera-footage-into-clean-3d">Chapter 1: Turning 3 Minutes of Pocket-Camera Footage Into Clean 3D</h2>
+<p>You do not need a cinema rig, a drone permit, or a laser scanner truck to start reconstructing a real place. Our entire ground capture came from a <strong><a href="https://www.dji.com/osmo-pocket-3">DJI Osmo Pocket 3</a></strong><span class="citation" data-cites="dji_osmo_pocket_3"><sup>[<a href="#ref-dji_osmo_pocket_3" role="doc-biblioref">1</a>]</sup></span>. Walking one smooth 3-minute loop around the <strong>GTC26</strong> sign in 1080p at 60 fps gave us <strong>374 sharp, motion-blur-free keyframes</strong> after trimming the final 11 seconds of walking away.</p>
+<div class="story-figure">
+<div class="video-badge-bar">
+<p><span><span class="video-pill">Watch · 12s</span> &nbsp;Original Handheld Capture (DJI Osmo Pocket 3)</span> <span>720p · Silent Preview · Real Plaza</span></p>
+</div>
+<video controls="" playsinline="" muted="" loop="" preload="metadata" data-playback="loop" poster="media/raw_handheld_poster.jpg">
+<source src="media/raw_handheld_walkaround_web.mp4" type="video/mp4">
+Your browser does not support embedded MP4 video.
+</video>
+<div class="story-caption">
+<p><strong>Where it all started (12s · 720p · Silent Preview · Real Plaza):</strong> Twelve seconds from our handheld DJI Osmo Pocket 3 walkaround right outside the Ronald Reagan Building—complete with real pedestrians, 14th Street traffic, and zero robots yet.</p>
+</div>
+</div>
+<p>Using <strong>3D Gaussian Splatting</strong> via the open-source <strong><a href="https://github.com/nerfstudio-project/gsplat">gsplat</a></strong> library (<a href="https://www.gsplat.studio/">gsplat.studio</a>)<span class="citation" data-cites="ye2025gsplat"><sup>[<a href="#ref-ye2025gsplat" role="doc-biblioref">2</a>]</sup></span> running on an NVIDIA <strong>RTX PRO 6000 Blackwell</strong>, we converted those 374 frames into millions of translucent 3D color “splats” that look remarkably like real photography.</p>
+<p>Two immediate real-world headaches showed up right away:</p>
+<ol type="1">
+<li><strong>Moving people leave ghosts:</strong> Pedestrians walking behind the sign, a stroller passing by, and even the camera operator’s own shadow got baked into the stone like translucent phantoms. We solved this by tracking every moving person across the video with Meta’s <strong><a href="https://github.com/facebookresearch/sam2">SAM 2.1</a></strong><span class="citation" data-cites="ravi2024sam2"><sup>[<a href="#ref-ravi2024sam2" role="doc-biblioref">3</a>]</sup></span> <em>before</em> 3D reconstruction—protected by a static-point whitelist so the dark bronze statues flanking the fountain were never mistaken for standing people.</li>
+<li><strong>Eye-level cameras have bird’s-eye blind spots:</strong> Because we walked the plaza on foot, the reconstruction looked crisp at human height—but the moment we tilted the virtual camera up to a 35° bird’s-eye view, the edges of the plaza broke down into ragged dark streaks.</li>
+</ol>
+<p>To heal those unseen angles without hallucinating fake details, we paired elevated virtual renders with our cleanest real frames and ran two rounds of NVIDIA Research’s <strong><a href="https://research.nvidia.com/labs/toronto-ai/difix3d/">Difix3D+</a></strong><span class="citation" data-cites="wu2025difix3d"><sup>[<a href="#ref-wu2025difix3d" role="doc-biblioref">4</a>]</sup></span>—a single-step diffusion model built specifically to clean up 3D rendering artifacts.</p>
+<figure class="story-compare figure" data-compare="">
+  <div class="story-compare-wrap">
+    <div class="story-compare-badges" aria-hidden="true">
+      <span class="story-compare-badge story-compare-badge-left">Before · Handheld 35°</span>
+      <span class="story-compare-badge story-compare-badge-right">After · Difix3D+ Repair</span>
+    </div>
+    <div class="story-compare-stage">
+      <div class="story-compare-layer story-compare-after">
+        <img src="media/fig02a_birdseye_after.jpg" alt="After Difix3D+ repair: the same 35-degree bird's-eye angle with continuous granite pavers restored and sharp green GTC26 lettering" loading="lazy" class="figure-img">
+      </div>
+      <div class="story-compare-layer story-compare-before">
+        <img src="media/fig02a_birdseye_before.jpg" alt="Before Difix3D+ repair: eye-level handheld 3D Gaussian Splat viewed from a 35-degree bird's-eye angle showing dark perimeter streaks around the Straus Memorial fountain" loading="lazy" class="figure-img">
+      </div>
+      <div class="story-compare-divider" aria-hidden="true"><span class="story-compare-handle">↔</span></div>
+      <input class="story-compare-slider" type="range" min="0" max="100" value="50" aria-label="Compare Before · Handheld 35° and After · Difix3D+ Repair">
+    </div>
+  </div>
+  <figcaption class="story-caption">
+    <strong>Teaching 3 minutes of ground-level video to survive an aerial camera (35° Bird's-Eye):</strong> Drag the slider to compare our clean handheld-only 3DGS (left) against two rounds of Difix3D+ repair (right). Notice how the torn perimeter around the fountain turns back into continuous granite pavers while keeping the green GTC26 lettering and carved stone inscription completely sharp.
+  </figcaption>
+</figure>
+<figure class="story-compare figure" data-compare="">
+  <div class="story-compare-wrap">
+    <div class="story-compare-badges" aria-hidden="true">
+      <span class="story-compare-badge story-compare-badge-left">Before · Ragged Perimeter</span>
+      <span class="story-compare-badge story-compare-badge-right">After · Pavers Restored</span>
+    </div>
+    <div class="story-compare-stage">
+      <div class="story-compare-layer story-compare-after">
+        <img src="media/fig02b_pullback_after.jpg" alt="After Difix3D+ repair: wide pullback view with smooth granite pavers restored across the plaza apron" loading="lazy" class="figure-img">
+      </div>
+      <div class="story-compare-layer story-compare-before">
+        <img src="media/fig02b_pullback_before.jpg" alt="Before Difix3D+ repair: wide pullback view showing ragged streaks along the outer plaza perimeter" loading="lazy" class="figure-img">
+      </div>
+      <div class="story-compare-divider" aria-hidden="true"><span class="story-compare-handle">↔</span></div>
+      <input class="story-compare-slider" type="range" min="0" max="100" value="50" aria-label="Compare Before · Ragged Perimeter and After · Pavers Restored">
+    </div>
+  </div>
+  <figcaption class="story-caption">
+    <strong>Wide pullback comparison:</strong> Drag across the outer plaza apron to see how Difix3D+ heals the unseen perimeter angles without hallucinating fake architectural details.
+  </figcaption>
+</figure>
+<p>That gave us a gorgeous, ghost-free centerpiece—but it was still floating in a void with no true real-world scale, missing rooftops, and smeared traffic along 14th Street NW. To turn a short handheld clip into a real, metrically accurate place, we brought in a decade of public geospatial intelligence.</p>
+<hr>
+</section>
+<section id="chapter-2-adding-10-years-of-geospatial-intelligence--archival-history" class="level2">
+<h2 class="anchored" data-anchor-id="chapter-2-adding-10-years-of-geospatial-intelligence--archival-history">Chapter 2: Adding 10 Years of Geospatial Intelligence &amp; Archival History</h2>
+<p>Washington, D.C.’s <strong><a href="https://opendata.dc.gov/">Open Data DC (OCTO)</a></strong> portal<span class="citation" data-cites="dcocto2024geodata"><sup>[<a href="#ref-dcocto2024geodata" role="doc-biblioref">5</a>]</sup></span> publishes an extraordinary archive of free civic geospatial data: <strong>five airborne laser (LiDAR) scans spanning 2015 to 2024</strong>, <strong>six epochs of sharp 8-centimeter aerial photography (2013–2025)</strong>, and <strong>15 municipal GIS vector layers</strong> marking building footprints, curbs, street lamps, and trees.</p>
+<p>We assumed the newest aerial photo (2025) would be the best one. <strong>We were wrong.</strong></p>
+<p>Inspecting the historical stack side-by-side revealed an immediate surprise: the 2025 aerial was captured under harsh winter shadows with active curb construction, and the 2015 aerial was jammed with rush-hour gridlock. Every single year had cars scattered across 14th Street—just in <em>different spots</em> each year.</p>
+<p>By throwing out the shadowed/gridlocked captures and taking the <strong>pixel-by-pixel median across five clean years</strong>, every single moving car, bus, and truck simply vanished into thin air—leaving a spotless, 100% car-free roadway.</p>
+<div class="story-figure">
+<p><img src="media/fig03_geoint_car_removal.jpg" class="img-fluid" alt="Five-epoch Open Data DC aerial orthophoto median removing cars and buses from 14th Street NW"></p>
+<div class="story-caption">
+<p><strong>Why “newer” isn’t always cleaner:</strong> Rejecting 2015 rush-hour gridlock (top-left) and blending five clean Open Data DC aerial epochs turned busy 14th Street NW into a completely empty road (bottom-left). The heatmap (bottom-right) highlights every transient car and tour bus that vanished automatically.</p>
+</div>
+</div>
+<p>The exact same “change over time” idea unlocked something even more powerful in 3D. Checking which airborne LiDAR points stayed in the exact same spot across <strong>at least four of the five scans from 2015 to 2024</strong> gave us <strong>212,654 rock-solid architectural truth points</strong> and locked our handheld video into real-world meters (within <strong>8.3 cm</strong> across the whole city block).</p>
+<p>Comparing 10 years of history against our December 2026 capture cleanly separated the entire scene into <strong>three distinct layers</strong>:</p>
+<ul>
+<li><strong>Permanent Architecture (Green):</strong> The granite plaza, 3-tier fountain, Ronald Reagan Building facade, bronze pedestals, and street curbs.</li>
+<li><strong>Verified Temporary Installation (Cyan):</strong> The neon-green <strong>GTC26</strong> sign—brand new in December 2026, explicitly protected from being erased by historical LiDAR.</li>
+<li><strong>Ephemeral Clutter (Red):</strong> Parked buses, stray traffic smears, and leftover noise—safely cleaned up without ever touching the real building or the green sign.</li>
+</ul>
+<div class="story-figure">
+<p><img src="media/fig04_lidar_temporal_classes.jpg" class="img-fluid" alt="Ten-year Washington DC LiDAR point consensus separating permanent stone architecture, the GTC26 sign, and removable clutter"></p>
+<div class="story-caption">
+<p><strong>Time as a geometry filter:</strong> Left shows 212,654 permanent 3D LiDAR points that never moved between 2015 and 2024. Right shows how our December 2026 reconstruction splits automatically into permanent stone (green), the new GTC26 monument (cyan), and removable clutter (red).</p>
+</div>
+</div>
+<section id="reconstructing-justice-and-reason-from-archival-photography-3d-foundation-models" class="level3">
+<h3 class="anchored" data-anchor-id="reconstructing-justice-and-reason-from-archival-photography-3d-foundation-models">Reconstructing <em>Justice</em> and <em>Reason</em> From Archival Photography &amp; 3D Foundation Models</h3>
+<p>And what about the monumental bronze sculptures—<em>Justice</em> (<em>Liberty of Worship</em>) on the north pedestal and <em>Reason</em> (<em>The Voice of Reason</em>) on the south pedestal, designed by sculptor Adolph Alexander Weinman and dedicated in 1947? Sitting high on granite pedestals more than 20 meters away from our walkaround loop, they appeared at tiny resolution (~110 pixels across) and from only a narrow front-facing slice in our handheld footage, with barely a handful of airborne LiDAR points hitting their dark bronze surfaces.</p>
+<p>To recover their full sculptural forms without guessing, we assembled <strong>26 vetted public and archival photographs</strong>—including <strong>12 verified views of <em>Justice</em></strong> and <strong>6 of <em>Reason</em></strong> drawn from Carol M. Highsmith’s high-resolution public-domain DSLR photography and <strong><a href="https://www.loc.gov/pictures/">Library of Congress Historic American Buildings Survey (HABS DC-860)</a></strong> large-format view-camera plates<span class="citation" data-cites="loc_habs_dc860"><sup>[<a href="#ref-loc_habs_dc860" role="doc-biblioref">6</a>]</sup></span> (after filtering out 32 unrelated search false positives). That gave us a <strong>20×–30× resolution jump</strong> and revealed both the front and back faces our pocket camera could never reach.</p>
+<p>We then ran a dedicated three-model 3D reconstruction pipeline to turn those archival photographs into metric bronze sculptures anchored onto their exact pedestals:</p>
+<ol type="1">
+<li><strong><a href="https://github.com/facebookresearch/vggt">VGGT-1B</a></strong><span class="citation" data-cites="wang2025vggt"><sup>[<a href="#ref-wang2025vggt" role="doc-biblioref">7</a>]</sup></span> (Visual Geometry Grounded Transformer) registered the uncalibrated historical and DSLR photos directly into the meter-scale coordinate frame of our handheld video and 10-year LiDAR scan in under 10 seconds—carefully unlocking vertical shift calibration <em>only</em> on the archival tilt-shift view-camera plates so their architectural perspective wouldn’t distort camera geometry.</li>
+<li><strong><a href="https://github.com/Tencent/Hunyuan3D-2">Hunyuan3D 2.0 Multi-View (Hunyuan3D-2mv)</a></strong><span class="citation" data-cites="hunyuan3d2025"><sup>[<a href="#ref-hunyuan3d2025" role="doc-biblioref">8</a>]</sup></span> generated clean, watertight 3D bronze meshes (~75,000 triangles per sculpture, shape-only in ~13 seconds each) from <strong>SAM 2.1</strong> cutouts restricted strictly to verified canonical front and back angles—preventing the generative model from hallucinating geometry out of oblique views.</li>
+<li><strong><a href="https://github.com/NVlabs/nvdiffrast">nvdiffrast</a></strong><span class="citation" data-cites="laine2020nvdiffrast"><sup>[<a href="#ref-laine2020nvdiffrast" role="doc-biblioref">9</a>]</sup></span> (NVIDIA’s differentiable rasterizer) locked each reconstructed statue’s final 3D pose and silhouette back onto the real archival photographs and granite pedestals, reaching <strong>83%–90% silhouette overlap</strong> across unseen viewpoints.</li>
+</ol>
+<div class="story-figure">
+<p><img src="media/fig05_archival_osint_statues.jpg" class="img-fluid" alt="Library of Congress HABS DC-860 archival plates, public photography, and reconstructed bronze Justice and Reason statues"></p>
+<div class="story-caption">
+<p><strong>Borrowing from history + multi-view 3D foundation models:</strong> Curated Library of Congress black-and-white HABS DC-860 plates (top-left) and high-resolution public photography (top-right) gave VGGT-1B, Hunyuan3D-2mv, and nvdiffrast a 20×–30× resolution boost to reconstruct the full bronze <em>Justice</em> and <em>Reason</em> sculptures (bottom).</p>
+</div>
+</div>
+<hr>
+</section>
+</section>
+<section id="chapter-3-the-detour-that-didnt-work--and-the-hybrid-breakthrough" class="level2">
+<h2 class="anchored" data-anchor-id="chapter-3-the-detour-that-didnt-work--and-the-hybrid-breakthrough">Chapter 3: The Detour That Didn’t Work — and the Hybrid Breakthrough</h2>
+<p>At this point we had a photorealistic, metrically scaled 3D Gaussian Splat of the plaza. There was just one catch: <strong>robots can’t walk on clouds of glowing splats.</strong> A physics simulator needs solid surfaces, friction, and obstacle distances.</p>
+<p>So we tried the textbook path first: convert the scene into a <strong>traditional textured 3D game mesh</strong> (like an asset in a video game) with standard physically-based (PBR) materials.</p>
+<p><strong>It looked terrible.</strong></p>
+<p>Microscopic 1–2 cm bumps in the reconstructed stonework caused automatic UV unwrapping to shatter flat granite plazas into thousands of tiny texture shards—what we ended up calling <strong>“UV confetti”</strong>—wasting over 65% of our 4K texture budget on empty seams. When we rendered the result, the crisp green GTC26 letters turned blotchy and the granite steps broke into patchy holes.</p>
+<div class="story-figure">
+<p><img src="media/fig06_detour_mesh_vs_hybrid.jpg" class="img-fluid" alt="Comparison of failed textured PBR mesh with UV confetti versus 596 FPS Hybrid SimReady 3DGS with invisible physics"></p>
+<div class="story-caption">
+<p><strong>The honest dead-end that unlocked the real solution:</strong> Trying to bake the outdoor plaza into a traditional textured mesh (top-left) produced blotchy letters and torn stone because bumpy surface scans shattered the texture atlas into noisy UV “confetti” (bottom-left). Pivoting to a <strong>Hybrid SimReady</strong> scene—photorealistic 3DGS for the eyes plus an invisible physics mesh for the robots—preserved razor-sharp 596 FPS visuals (top-right) and a spotless car-free street (bottom-right).</p>
+</div>
+</div>
+<div class="lesson-box">
+<p><strong>The Turning Point:</strong> Instead of forcing one 3D representation to do two conflicting jobs, we decoupled them inside <strong><a href="https://openusd.org/">OpenUSD</a> 26.11</strong>:</p>
+<ul>
+<li><strong>What your eyes (and robot cameras) see:</strong> Our cleaned, Hilbert-ordered <strong>3D Gaussian Splat</strong> accelerated with <strong>NVIDIA <a href="https://www.openvdb.org/">fVDB</a></strong><span class="citation" data-cites="williams2024fvdb"><sup>[<a href="#ref-williams2024fvdb" role="doc-biblioref">10</a>]</sup></span>, rendering at <strong>596 frames per second</strong>.</li>
+<li><strong>What the robots feel:</strong> An <strong>invisible static physics collider</strong> plus a <strong>5-centimeter 3D distance field (ESDF)</strong> telling every robot exactly how far it is from the GTC26 sign, the fountain, the statues, and the 14th Street curb.</li>
+</ul>
+</div>
+<hr>
+</section>
+<section id="chapter-4-what-only-showed-up-in-motion" class="level2">
+<h2 class="anchored" data-anchor-id="chapter-4-what-only-showed-up-in-motion">Chapter 4: What Only Showed Up in Motion</h2>
+<p>Before inviting any robots onto the plaza, we locked an immutable backup and rendered full <strong>1080p at 60 fps</strong> virtual camera flybys sweeping low around the GTC26 sign, orbiting behind the fountain, and crouching down to <strong>30 centimeters off the ground</strong>—a tiny robot’s eye view.</p>
+<p>Watching the scene in motion immediately exposed four glitches we had completely missed in static screenshots:</p>
+<ul>
+<li>The viewer’s default 100 m clipping plane was chopping off distant federal buildings into black voids.</li>
+<li>A wispy leftover cloud was still hovering over the northwest edge of the plaza.</li>
+<li>Looking upward from 30 cm off the ground revealed a black hole directly overhead in the sky (because handheld cameras rarely point straight up!).</li>
+<li>Most critically for robotics: the granite walking apron still had <strong>up to 8.1 cm of tiny surface ripples</strong> from 3D meshing—barely noticeable to human eyes, but ankle-breaking boulders for a 25-centimeter bipedal robot.</li>
+</ul>
+<p>We surgically pruned just <strong>0.21%</strong> of the splats to erase the floating cloud, added a seamless 360° overcast sky cap overhead, raised the viewing distance to 500 meters, and mathematically <strong>flattened the granite walking apron to our 10-year LiDAR ground plane—dropping surface ripple from 8.12 cm down to 0.0000 mm</strong> while keeping every real 3D curb, step, and obstacle intact.</p>
+<figure class="story-compare figure" data-compare="">
+  <div class="story-compare-wrap">
+    <div class="story-compare-badges" aria-hidden="true">
+      <span class="story-compare-badge story-compare-badge-left">Before · Floating Mist</span>
+      <span class="story-compare-badge story-compare-badge-right">After · 0.21% Pruned</span>
+    </div>
+    <div class="story-compare-stage">
+      <div class="story-compare-layer story-compare-after">
+        <img src="media/fig07a_mist_after.jpg" alt="After flyby polish: floating northwest mist pruned surgically without touching the real stonework" loading="lazy" class="figure-img">
+      </div>
+      <div class="story-compare-layer story-compare-before">
+        <img src="media/fig07a_mist_before.jpg" alt="Before flyby polish: wispy floating mist cloud hovering over the northwest edge of the plaza" loading="lazy" class="figure-img">
+      </div>
+      <div class="story-compare-divider" aria-hidden="true"><span class="story-compare-handle">↔</span></div>
+      <input class="story-compare-slider" type="range" min="0" max="100" value="50" aria-label="Compare Before · Floating Mist and After · 0.21% Pruned">
+    </div>
+  </div>
+  <figcaption class="story-caption">
+    <strong>Motion reveals everything (Mist Pruning):</strong> Drag across the northwest plaza edge to see how pruning just 0.21% of the splats erased the floating cloud while leaving every architectural detail untouched.
+  </figcaption>
+</figure>
+<figure class="story-compare figure" data-compare="">
+  <div class="story-compare-wrap">
+    <div class="story-compare-badges" aria-hidden="true">
+      <span class="story-compare-badge story-compare-badge-left">Before · Black Sky Hole</span>
+      <span class="story-compare-badge story-compare-badge-right">After · 360° Sky Cap</span>
+    </div>
+    <div class="story-compare-stage">
+      <div class="story-compare-layer story-compare-after">
+        <img src="media/fig07b_skycap_after.jpg" alt="After flyby polish: 30 cm robot-eye view sealed with a seamless 360-degree overcast sky cap" loading="lazy" class="figure-img">
+      </div>
+      <div class="story-compare-layer story-compare-before">
+        <img src="media/fig07b_skycap_before.jpg" alt="Before flyby polish: 30 cm robot-eye view looking upward into a black sky gap overhead" loading="lazy" class="figure-img">
+      </div>
+      <div class="story-compare-divider" aria-hidden="true"><span class="story-compare-handle">↔</span></div>
+      <input class="story-compare-slider" type="range" min="0" max="100" value="50" aria-label="Compare Before · Black Sky Hole and After · 360° Sky Cap">
+    </div>
+  </div>
+  <figcaption class="story-caption">
+    <strong>Robot-eye sky seal (30 cm off the ground):</strong> Drag to compare the overhead black void from a tiny biped's perspective against our seamless 360° overcast sky cap.
+  </figcaption>
+</figure>
+<hr>
+</section>
+<section id="chapter-5-before--after--first-3dgs-to-final-simready-world" class="level2">
+<h2 class="anchored" data-anchor-id="chapter-5-before--after--first-3dgs-to-final-simready-world">Chapter 5: Before &amp; After — First 3DGS to Final SimReady World</h2>
+<p>Drag across both camera angles below to compare our <strong>very first raw handheld 3DGS</strong> straight against the <strong>final 596 FPS SimReady world</strong>:</p>
+<figure class="story-compare figure" data-compare="">
+  <div class="story-compare-wrap">
+    <div class="story-compare-badges" aria-hidden="true">
+      <span class="story-compare-badge story-compare-badge-left">First 3DGS · Raw Handheld</span>
+      <span class="story-compare-badge story-compare-badge-right">Final 3DGS · SimReady 596 FPS</span>
+    </div>
+    <div class="story-compare-stage">
+      <div class="story-compare-layer story-compare-after">
+        <img src="media/compare_first_vs_final_gtc26_hero_after.jpg" alt="Final 596 FPS SimReady 3D Gaussian Splat of the GTC26 sign and Straus Memorial fountain with zero ghosts, sharp granite inscription, and clean bronze statue" loading="lazy" class="figure-img">
+      </div>
+      <div class="story-compare-layer story-compare-before">
+        <img src="media/compare_first_vs_final_gtc26_hero_before.jpg" alt="First raw handheld-only 3D Gaussian Splat of the GTC26 sign and Straus Memorial fountain showing ghostly pedestrians, smeared pavers, and dark streaks" loading="lazy" class="figure-img">
+      </div>
+      <div class="story-compare-divider" aria-hidden="true"><span class="story-compare-handle">↔</span></div>
+      <input class="story-compare-slider" type="range" min="0" max="100" value="50" aria-label="Compare First 3DGS · Raw Handheld and Final 3DGS · SimReady 596 FPS (GTC26 Hero View)">
+    </div>
+  </div>
+  <figcaption class="story-caption">
+    <strong>First 3DGS vs. Final 3DGS (GTC26 Hero View):</strong> Drag the slider across the plaza to watch walking ghosts on the left, the phantom behind the <code>26</code>, dark voids behind the fountain, and blurred stone lettering snap into our final production 3DGS.
+  </figcaption>
+</figure>
+<figure class="story-compare figure" data-compare="">
+  <div class="story-compare-wrap">
+    <div class="story-compare-badges" aria-hidden="true">
+      <span class="story-compare-badge story-compare-badge-left">First 3DGS · Raw Handheld</span>
+      <span class="story-compare-badge story-compare-badge-right">Final 3DGS · SimReady 596 FPS</span>
+    </div>
+    <div class="story-compare-stage">
+      <div class="story-compare-layer story-compare-after">
+        <img src="media/compare_first_vs_final_plaza_after.jpg" alt="Final 596 FPS SimReady 3D Gaussian Splat from the exact same elevated plaza angle with restored granite pavers, pruned mist, and clean federal facade" loading="lazy" class="figure-img">
+      </div>
+      <div class="story-compare-layer story-compare-before">
+        <img src="media/compare_first_vs_final_plaza_before.jpg" alt="First raw handheld-only 3D Gaussian Splat from an elevated plaza overview showing torn stone edges, floating mist, and dark voids" loading="lazy" class="figure-img">
+      </div>
+      <div class="story-compare-divider" aria-hidden="true"><span class="story-compare-handle">↔</span></div>
+      <input class="story-compare-slider" type="range" min="0" max="100" value="50" aria-label="Compare First 3DGS · Raw Handheld and Final 3DGS · SimReady 596 FPS (Elevated Plaza Overview)">
+    </div>
+  </div>
+  <figcaption class="story-caption">
+    <strong>First 3DGS vs. Final 3DGS (Elevated Plaza Overview):</strong> Drag across the full plaza to compare the initial handheld reconstruction against the final Difix3D+-repaired, 10-year GEOINT-aligned, mist-pruned scene.
+  </figcaption>
+</figure>
+<p>And here is the entire 8-stage visual transformation compressed into an 18-second evolution reel:</p>
+<div class="story-figure">
+<div class="video-badge-bar">
+<p><span><span class="video-pill">Evolution Reel · 18s</span> &nbsp;From 3-Minute Pocket Video to 1,024 Microducks</span> <span>720p · 30 fps · 8 Stages</span></p>
+</div>
+<video controls="" playsinline="" preload="metadata" poster="media/scene_evolution_poster.jpg">
+<source src="media/scene_evolution_web.mp4" type="video/mp4">
+Your browser does not support embedded MP4 video.
+</video>
+<div class="story-caption">
+<p><strong>Scene Evolution Time-Lapse (18s · 720p · 30 fps · 8 Stages):</strong> Watch the Oscar S. Straus Memorial &amp; GTC26 entrance transform step-by-step from our raw handheld reconstruction through Difix3D+, 10-year car-free D.C. aerials, the traditional mesh detour, our 596 FPS Hybrid SimReady pivot, and finally the arrival of 1,024 Pollen Robotics Microducks.</p>
+</div>
+</div>
+<hr>
+</section>
+<section id="chapter-6-meet-the-pollen-robotics-microducks-and-teaching-them-to-fall" class="level2">
+<h2 class="anchored" data-anchor-id="chapter-6-meet-the-pollen-robotics-microducks-and-teaching-them-to-fall">Chapter 6: Meet the Pollen Robotics Microducks (and Teaching Them to Fall)</h2>
+<p>Now for the fun part: bringing real simulated robots to the entrance of GTC DC inside <strong>NVIDIA Isaac Sim 6.1</strong> and <strong><a href="https://github.com/isaac-sim/IsaacLab-Arena">Isaac Lab-Arena</a></strong><span class="citation" data-cites="nvidia2025isaaclab"><sup>[<a href="#ref-nvidia2025isaaclab" role="doc-biblioref">11</a>]</sup></span>.</p>
+<p>Better yet, <strong>Isaac Sim 6.1 rendered our native OpenUSD 3D Gaussian Splat right out of the box</strong>—no awkward file conversions, paired with a single soft overcast dome light so the robots’ physical shading matched the real D.C. sky naturally.</p>
+<p>For the stars of the show, we brought in the <strong><a href="https://github.com/pollen-robotics/microduck">Microduck</a></strong> from <strong>Pollen Robotics</strong> (now part of Hugging Face)<span class="citation" data-cites="pollen2025microduck"><sup>[<a href="#ref-pollen2025microduck" role="doc-biblioref">12</a>]</sup></span>—a charming <strong>~25 cm, ~800 g</strong> bipedal robot with 15 motors, expressive yellow feet, and a bright camera head. Its entire Reinforcement Learning stack is open on GitHub (<a href="https://github.com/pollen-robotics/microduck_rl">microduck_rl</a>) and Hugging Face (<a href="https://huggingface.co/pollen-robotics/microduck-policies">pre-trained policies</a>), paired with official SimReady USD assets from NVIDIA’s <a href="https://github.com/isaac-sim/IsaacLab">Isaac Lab</a>.</p>
+<section class="embed-sim-card" data-embed-sim="pollen-microduck" data-embed-src="https://pollen-robotics-microduck-simulator.hf.space/" data-embed-title="Interactive Pollen Robotics Microduck Simulator">
+  <p class="embed-sim-eyebrow">Hugging Face Spaces · Pollen Robotics</p>
+  <div class="embed-sim-title" role="heading" aria-level="3">Interactive Pollen Robotics Microduck Simulator</div>
+  <div class="embed-sim-body">
+    <p>Want to drive a real Reinforcement-Learning-controlled Microduck right now? Click below to load Pollen Robotics' official browser simulator directly inside this page (served client-side from Hugging Face Spaces — nothing loads until you click), or open it in a dedicated tab.</p>
+  </div>
+  <div class="embed-sim-actions">
+    <button type="button" class="embed-sim-launch" data-embed-launch="">Launch Live Simulator</button>
+    <button type="button" class="embed-sim-close" data-embed-close="" hidden="">Close Simulator</button>
+    <a class="embed-sim-external" href="https://huggingface.co/spaces/pollen-robotics/microduck-simulator" target="_blank" rel="noopener noreferrer">Open in New Tab →</a>
+  </div>
+  <div class="embed-sim-notice" data-embed-notice="" hidden="">
+    WebGL was not detected in this browser. You can still try launching the simulator or open it directly on Hugging Face Spaces.
+  </div>
+  <div class="embed-sim-stage" data-embed-stage="" hidden=""></div>
+</section>
+<div class="story-figure">
+<p><img src="media/fig08_meet_microduck.jpg" class="img-fluid" alt="Pollen Robotics Microducks validated on a flat RL training grid and deployed outside the GTC26 monument sign"></p>
+<div class="story-caption">
+<p><strong>From flat training grid to Washington, D.C.:</strong> First we verified Pollen Robotics’ pre-trained RL walking policy on a clean flat grid (left — 100% standing and walking survival across 64 parallel robots), then placed our first squad of 8 Microducks directly in front of the GTC26 monument sign (right).</p>
+</div>
+</div>
+<p>Putting real tiny bipeds on a real reconstructed plaza immediately handed us <strong>two classic robotics surprises</strong>:</p>
+<ol type="1">
+<li><strong>The microscopic trapdoor:</strong> A tall humanoid robot stepped across our granite floor without noticing a thing—yet four of our tiny Microducks suddenly sank through the stone! Their little 5 cm feet had found microscopic single-sided gaps left behind by 3D mesh decimation. Layering an invisible, watertight safety slab flush with our 10-year LiDAR ground plane sealed every single gap without altering a single visual pixel or losing the real 14th Street curb drop-off.</li>
+<li><strong>Why our ducks couldn’t do push-ups at first:</strong> When we dropped the first Microducks from mid-air, they flopped hopelessly on their backs. Inspecting the robot’s 3D asset revealed why: the lightweight walking model only had <strong>3 collision shapes</strong> (just the bottoms of its feet!). When it tipped over, its head and torso had nothing to push against. Switching to the <strong>full-contact model—with 70 whole-body collision shapes</strong> across its shell, head, hips, legs, and servo housings—gave the robot a real body to push off the granite.</li>
+</ol>
+<p>To make recovery smooth and reliable, we coordinated <strong>two RL policies</strong> per duck from Pollen Robotics’ <a href="https://huggingface.co/pollen-robotics/microduck-policies">policy repository</a>:</p>
+<ul>
+<li>A <strong>walking &amp; steering policy</strong> for normal waddling.</li>
+<li>A <strong>stand-up recovery policy</strong> that kicks in automatically whenever a duck tilts past 40° or drops below 7.5 cm.</li>
+<li>And one small, remarkably human touch: once a duck pops back onto its feet, we give it a <strong>0.4-second “catch your breath” settle pause</strong> before handing control back to the walking policy—eliminating <strong>100% of post-recovery stumbles!</strong></li>
+</ul>
+<div class="story-figure">
+<p><img src="media/fig09_fall_recovery_sequence.jpg" class="img-fluid" alt="Four-frame fall and push-up recovery sequence of 12 full-contact Microducks outside GTC26"></p>
+<div class="story-caption">
+<p><strong>Fall, push-up, pause, waddle:</strong> Dropping 12 full-contact Microducks onto the granite apron in front of GTC26. Within 2.4 seconds, 8 of 12 are already back on their feet; by 7.2 seconds, 11 of 12 (92%) have cleanly recovered with zero post-recovery stumbles.</p>
+</div>
+</div>
+<hr>
+</section>
+<section id="chapter-7-scaling-from-24-robots-to-a-1024-microduck-downpour" class="level2">
+<h2 class="anchored" data-anchor-id="chapter-7-scaling-from-24-robots-to-a-1024-microduck-downpour">Chapter 7: Scaling From 24 Robots to a 1,024-Microduck Downpour</h2>
+<p>Once 12 and then <strong>24 Microducks</strong> were dropping in two waves onto the plaza—recovering <strong>96% of the time in a median of just 1.08 seconds</strong> and steering themselves around the green GTC26 sign and Straus Fountain using our GPU obstacle map—we asked the obvious question:</p>
+<p><em>If GTC DC was missing robots out front, what happens if we turn it up to <strong>1,024</strong>?</em></p>
+<p>Two walls immediately hit us—and both had wonderfully clean engineering fixes:</p>
+<ol type="1">
+<li><strong>The Robot Brain Bottleneck (~2,500× Speedup):</strong> The exported ONNX RL policies were built to run one robot at a time on the CPU. Looping through 1,024 robots on the CPU took ~150 milliseconds per step—way too slow. By compiling the tiny neural network straight into a zero-copy GPU PyTorch module, we evaluated <strong>all 1,024 robot brains simultaneously in 0.064 milliseconds</strong>—roughly <strong>2,500× faster</strong>, with identical numerical outputs.</li>
+<li><strong>The 224-Million-Pair Collision Pile-Up:</strong> Spawning 1,024 full-contact robots (each with 70 colliders = <strong>71,680 live rigid-body colliders</strong>) in one tight cluster overflowed the physics broadphase on frame zero with over 224 million overlapping collision pairs. Staging the flock on an out-of-sight holding deck 120 meters overhead and releasing randomized individual Microducks continuously over 18 seconds—each targeted to a collision-free drop zone computed from our 3D distance map—eliminated every single physics error.</li>
+</ol>
+<p>That gave us a clean, physics-stable 1,024-robot downpour—and set up our final challenge: turning a raw simulation render and a handheld walkaround into one seamless, cinema-ready film.</p>
+<div class="story-figure">
+<p><img src="media/fig10_scale_24_to_1024.jpg" class="img-fluid" alt="Scaling from 24 Microducks to a continuous 1,024-Microduck downpour around the GTC26 sign in Isaac Sim"></p>
+<div class="story-caption">
+<p><strong>From parade to downpour:</strong> Top row shows our 24-Microduck two-wave showcase (96% autonomous recovery). Bottom row scales the exact same scene and camera path to <strong>1,024 full-contact Microducks</strong> raining continuously from 4.5 to 9.5 meters—landing, doing push-ups in a median of 1.26 seconds, and swarming autonomously around the GTC26 monument with zero physics errors.</p>
+</div>
+</div>
+<hr>
+</section>
+<section id="chapter-8-directing-the-final-cut-with-agentic-blender--shot-fixes-the-invisible-wipe--ai-music" class="level2">
+<h2 class="anchored" data-anchor-id="chapter-8-directing-the-final-cut-with-agentic-blender--shot-fixes-the-invisible-wipe--ai-music">Chapter 8: Directing the Final Cut With Agentic Blender — Shot Fixes, the Invisible Wipe &amp; AI Music</h2>
+<p>Having 1,024 Microducks pouring into a photorealistic 3D Gaussian Splat inside Isaac Sim was thrilling—but a raw simulation clip still isn’t a finished movie. Next to real camera footage, a simulation render looks slightly too smooth, lacks real sensor grain, and has no natural bridge connecting it back to the moment we walked up to GTC DC with a pocket camera.</p>
+<p>Instead of spending days manually nudging keyframes on a timeline, we handed both the raw handheld video and the 60-second sweeping crane simulation to <strong>Agentic Blender</strong>—our AI-directed <strong>Blender</strong> Video Sequence Editor workflow. Rather than running one monolithic script, <strong>Tarfy</strong> organized Agentic Blender like a small post-production crew: a <strong>VFX &amp; footage engineer</strong> handling segmentation and optical matching, an <strong>audio engineer</strong> editing and mastering the score, an <strong>independent visual QA reviewer</strong> auditing frame-by-frame contact sheets, and a <strong>timeline producer</strong> assembling and rendering the final Blender project.</p>
+<section id="turning-a-passing-pedestrian-into-a-living-real-to-sim-wipe" class="level3">
+<h3 class="anchored" data-anchor-id="turning-a-passing-pedestrian-into-a-living-real-to-sim-wipe">Turning a Passing Pedestrian Into a Living Real-to-Sim Wipe</h3>
+<p>Reviewing the original handheld walkaround frame by frame, we spotted an unscripted gift: a pedestrian in a dark charcoal sweater walking right across our lens directly in front of the green GTC26 sign for less than a second (40 frames).</p>
+<p>That gave us an idea far better than a cheesy fade or digital dissolve: <strong>use the passing pedestrian himself as a living wipe curtain.</strong></p>
+<p>Using <strong>SAM 2.1</strong>, Agentic Blender segmented the pedestrian across all 40 transition frames with a soft 1.5-pixel feathered matte (choked slightly inward so zero bright halo bled onto his dark sweater) and tucked a smooth vertical wipe line strictly inside his silhouette. As his trailing shoulder swept leftward past the letters, the real Washington, D.C. plaza vanished behind him and our reconstructed 3DGS world took over—holding the illusion for one calm, empty second before the first Microducks suddenly drop from the sky.</p>
+</section>
+<section id="the-five-shot-fixes-that-made-the-transition-invisible" class="level3">
+<h3 class="anchored" data-anchor-id="the-five-shot-fixes-that-made-the-transition-invisible">The Five Shot Fixes That Made the Transition Invisible</h3>
+<p>A naive cut between real footage and 3DGS gives itself away instantly. Frame-by-frame visual audits uncovered <strong>five subtle optical mismatches</strong> between our real camera and the simulation—and Agentic Blender fixed every one of them using deterministic, non-AI signal processing (zero neural upscaling or hallucinated frames on the ducks or stonework):</p>
+<ol type="1">
+<li><strong>Sub-2-Pixel Perspective Lock:</strong> As the pedestrian passed closely, the handheld camera operator subtly sidestepped by 14–21 pixels, and the pocket lens carried slight barrel scaling. Masking out the moving person, Agentic Blender solved per-frame SIFT/RANSAC homographies to lock the simulation onto the real plaza within <strong>1.64 pixels</strong>, then smoothly eased the alignment warp back to native 3DGS over the next 0.8 seconds.</li>
+<li><strong>Taming Auto-Exposure &amp; Auto-Focus Hunt:</strong> As the dark sweater filled the frame, the real camera’s auto-exposure jumped brighter while its autofocus briefly blurred the background. Tracking an unoccluded patch of stone architecture, Agentic Blender stabilized the real plate’s exposure curve—and timed the wipe so the camera’s blurry autofocus recovery frames were <strong>100% replaced by razor-sharp 3DGS</strong>.</li>
+<li><strong>Matching Sharpness, Highlights &amp; Real Sensor Grain:</strong> Compared side by side, the raw 3DGS render was slightly darker on the green GTC26 highlights, ~2.9× softer, and ~26% <em>too clean</em> (missing natural camera noise). We lifted the highlights slightly, added gentle contrast-adaptive sharpening, and layered subtle temporal sensor grain matched to the real camera so both sides of the wipe shared the exact same tactile texture.</li>
+<li><strong>Unified Cinema Color Grade &amp; Optical Focus Polish:</strong> Both the real opening and simulated finale passed through one shared cinema contrast S-curve and warm architectural grade, paired with light upper-horizon shallow depth of field on the backside street pass while keeping the sweeping crane finale 100% tack-sharp edge to edge.</li>
+<li><strong>Zero-Clutter Clean Frame:</strong> We stripped all subtitles and on-screen graphics so the footage speaks for itself, and embedded a crisp 1080p cover thumbnail directly inside the final video file.</li>
+</ol>
+<div class="story-figure">
+<p><img src="media/fig11_agentic_blender_wipe.jpg" class="img-fluid" alt="Four-stage Agentic Blender real-to-sim wipe showing the SAM 2.1 pedestrian matte, mid-wipe lock, pure 3DGS handoff, and Microduck beat drop"></p>
+<div class="story-caption">
+<p><strong>How the invisible handoff works:</strong> Agentic Blender segments the passing pedestrian with SAM 2.1 (1), hides the wipe boundary inside his dark sweater while locking the 3DGS perspective within 1.64 pixels (2), hands off into a grain- and exposure-matched simulated plaza that looks indistinguishable from the real camera (3), and triggers the 1,024-Microduck rain right on the musical beat drop (4).</p>
+</div>
+</div>
+</section>
+<section id="the-ai-music-process-composing-beat-locking-its-raining-robots" class="level3">
+<h3 class="anchored" data-anchor-id="the-ai-music-process-composing-beat-locking-its-raining-robots">The AI Music Process: Composing &amp; Beat-Locking <em>“It’s Raining Robots”</em></h3>
+<p>Sound turned out to matter just as much as the visuals. In an early simulation-only cut, we tested classic public-domain orchestral music—a fun contrast, but too polite for the moment a real-world street walk suddenly erupts into a thousand falling robots.</p>
+<p>So we went through a proper musical production loop instead:</p>
+<ul>
+<li><strong>Generating the Original Song:</strong> We generated our own upbeat disco-inspired track—<strong>“It’s Raining Robots”</strong> (135 BPM, F minor)—using <strong><a href="https://www.soundverse.ai/">Soundverse AI</a></strong><span class="citation" data-cites="soundverse_ai"><sup>[<a href="#ref-soundverse_ai" role="doc-biblioref">13</a>]</sup></span>.</li>
+<li><strong>Structuring a 4.5-Minute Track to a 58-Second Film:</strong> A full generated song rarely lands its big chorus right on frame 750. Agentic Blender’s audio stage analyzed the 135 BPM beat grid and built a custom <strong>double-chorus edit with zero beat error</strong>:
+<ul>
+<li>The disco intro plays under our real walkaround, swelling smoothly across the final brass bar right as the pedestrian steps in front of the sign.</li>
+<li>On the exact downbeat where his shoulder uncovers the simulated plaza, the edit splices directly into the full unbroken first chorus (<em>“Hallelujah, it’s raining robots!”</em>)—timing the lyric <em>“…it’s raining ROBOTS!”</em> to the exact frame the first Microducks drop into view.</li>
+<li>A second beat-locked splice stitches Chorus 1 seamlessly into Chorus 2 in the same key with zero clicks or tempo drift, closing with a smooth 4-second fade-out landing cleanly on the final crane frame at 58.2 seconds.</li>
+</ul></li>
+<li><strong>Real Plaza Ambience &amp; Broadcast Mastering:</strong> Rather than muting the real world completely, we kept the authentic D.C. street ambience tucked softly beneath the intro (high-passed to clear low rumble away from the disco kick), faded it cleanly into silence right across the pedestrian wipe, and mastered the final stereo mix to broadcast loudness (-14.7 LUFS).</li>
+</ul>
+</section>
+<section id="the-journey-by-the-numbers" class="level3">
+<h3 class="anchored" data-anchor-id="the-journey-by-the-numbers">The Journey by the Numbers</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Milestone</th>
+<th style="text-align: left;">What Changed</th>
+<th style="text-align: left;">Outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Raw Handheld Video</strong></td>
+<td style="text-align: left;">177.7 s walkaround on a DJI Osmo Pocket 3 (1080p60)</td>
+<td style="text-align: left;">Crisp at eye level, but ghostly pedestrians &amp; torn aerial views</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>SAM 2.1 + Difix3D+</strong></td>
+<td style="text-align: left;">Video person masking + novel-view diffusion repair</td>
+<td style="text-align: left;">Ghost-free plaza &amp; smooth bird’s-eye granite pavers</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>10-Year D.C. GEOINT + OSINT</strong></td>
+<td style="text-align: left;">5 LiDAR scans, 6 aerial epochs, GIS &amp; Library of Congress plates</td>
+<td style="text-align: left;">100% car-free 14th Street, survey-grade meter scale, reconstructed bronze statues</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>PBR Mesh Detour → Hybrid Pivot</strong></td>
+<td style="text-align: left;">Dropped patchy game mesh; paired fVDB 3DGS + invisible physics</td>
+<td style="text-align: left;"><strong>596 FPS</strong> photorealistic visuals + <strong>0.0000 mm</strong> smoothed walking floor</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>24-Microduck Wave (Isaac Sim 6.1)</strong></td>
+<td style="text-align: left;">70-collider full-contact Microduck + hysteretic RL recovery</td>
+<td style="text-align: left;"><strong>96% autonomous stand-up</strong> in <strong>1.08 s</strong>, roaming around GTC26</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>1,024-Microduck Continuous Rain</strong></td>
+<td style="text-align: left;">Zero-copy GPU MLP (~2,500× faster) + staged release (71,680 colliders)</td>
+<td style="text-align: left;"><strong>~70–72% recovery</strong> even from 4.5–9.5 m drops, <strong>0 physics crashes</strong></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Agentic Blender Final Cut</strong></td>
+<td style="text-align: left;">SAM 2.1 pedestrian wipe (1.64 px lock), optical shot fixes &amp; beat-locked Soundverse AI score</td>
+<td style="text-align: left;">Seamless 58.2 s real-to-sim film, zero text clutter, broadcast-mastered audio</td>
+</tr>
+</tbody>
+</table>
+<hr>
+</section>
+</section>
+<section id="gear-open-data-open-source-stack-used" class="level2">
+<h2 class="anchored" data-anchor-id="gear-open-data-open-source-stack-used">Gear, Open Data &amp; Open-Source Stack Used</h2>
+<p>If you want to try recreating a neighborhood landmark—or test-drive a Microduck yourself—here is the exact stack behind this post:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Component</th>
+<th style="text-align: left;">Exact Tool / Hardware / Dataset</th>
+<th style="text-align: left;">Where to Get or Explore It</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Handheld Camera</strong></td>
+<td style="text-align: left;"><strong>DJI Osmo Pocket 3</strong></td>
+<td style="text-align: left;"><a href="https://www.dji.com/osmo-pocket-3">DJI Product Page</a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>3D Gaussian Splatting</strong></td>
+<td style="text-align: left;"><strong>gsplat</strong> (open-source CUDA 3DGS library)</td>
+<td style="text-align: left;"><a href="https://github.com/nerfstudio-project/gsplat">gsplat GitHub</a> · <a href="https://www.gsplat.studio/">gsplat.studio</a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Dynamic Masking &amp; View Repair</strong></td>
+<td style="text-align: left;"><strong>Meta SAM 2.1</strong> &amp; <strong>NVIDIA Difix3D+</strong></td>
+<td style="text-align: left;"><a href="https://github.com/facebookresearch/sam2">SAM 2</a> · <a href="https://research.nvidia.com/labs/toronto-ai/difix3d/">Difix3D+ Project</a> · <a href="https://github.com/nv-tlabs/Difix3D">Difix3D GitHub</a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Statue 3D Reconstruction</strong></td>
+<td style="text-align: left;"><strong>VGGT-1B</strong>, <strong>Hunyuan3D-2mv</strong> &amp; <strong>nvdiffrast</strong></td>
+<td style="text-align: left;"><a href="https://github.com/facebookresearch/vggt">VGGT</a> · <a href="https://github.com/Tencent/Hunyuan3D-2">Hunyuan3D-2</a> · <a href="https://github.com/NVlabs/nvdiffrast">nvdiffrast</a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Public Geospatial Data</strong></td>
+<td style="text-align: left;"><strong>Open Data DC (OCTO)</strong> — LiDAR (2015–2024), 8 cm aerials &amp; GIS</td>
+<td style="text-align: left;"><a href="https://opendata.dc.gov/">opendata.dc.gov</a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Archival Photography</strong></td>
+<td style="text-align: left;"><strong>Library of Congress HABS DC-860</strong> (Oscar S. Straus Memorial)</td>
+<td style="text-align: left;"><a href="https://www.loc.gov/pictures/">Library of Congress Prints &amp; Photographs</a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>High-Speed Rendering &amp; Scene Format</strong></td>
+<td style="text-align: left;"><strong>NVIDIA fVDB</strong> + <strong>OpenUSD 26.11</strong></td>
+<td style="text-align: left;"><a href="https://www.openvdb.org/">openvdb.org</a> · <a href="https://openusd.org/">openusd.org</a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Bipedal Robot &amp; RL Policies</strong></td>
+<td style="text-align: left;"><strong>Pollen Robotics Microduck</strong> (~25 cm, 15 motors)</td>
+<td style="text-align: left;"><a href="https://github.com/pollen-robotics/microduck">Microduck Hardware</a> · <a href="https://github.com/pollen-robotics/microduck_rl">Microduck RL</a> · <a href="https://huggingface.co/pollen-robotics/microduck-policies">Pre-trained Policies</a> · <a href="https://huggingface.co/spaces/pollen-robotics/microduck-simulator">Try Live in Browser</a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Physics Simulation</strong></td>
+<td style="text-align: left;"><strong>NVIDIA Isaac Sim 6.1</strong>, <strong>Isaac Lab</strong> &amp; <strong>Isaac Lab-Arena</strong></td>
+<td style="text-align: left;"><a href="https://github.com/isaac-sim/IsaacLab">Isaac Lab</a> · <a href="https://github.com/isaac-sim/IsaacLab-Arena">Isaac Lab-Arena</a></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>Video Compositing &amp; AI Soundtrack</strong></td>
+<td style="text-align: left;"><strong>Blender</strong> (real-to-sim wipe &amp; mastering) + <strong>Soundverse AI</strong> (<em>“It’s Raining Robots”</em>)</td>
+<td style="text-align: left;"><a href="https://www.blender.org/">blender.org</a> · <a href="https://www.soundverse.ai/">soundverse.ai</a></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>GPU Compute</strong></td>
+<td style="text-align: left;"><strong>NVIDIA RTX PRO 6000 Blackwell</strong></td>
+<td style="text-align: left;">Workstation GPU</td>
+</tr>
+</tbody>
+</table>
+<hr>
+</section>
+<section id="what-a-thousand-falling-ducks-taught-us-about-physical-ai" class="level2">
+<h2 class="anchored" data-anchor-id="what-a-thousand-falling-ducks-taught-us-about-physical-ai">What a Thousand Falling Ducks Taught Us About Physical AI</h2>
+<p>Fixing a “robot shortage” outside GTC DC was undeniably fun—but there is one detail we saved for the end:</p>
+<p><strong>This entire project was built by a single person in just a few hours.</strong></p>
+<p>Not a 15-person robotics and VFX studio. Just one person, a pocket camera, and an AI coding agent (<strong>Antigravity</strong>) running on <strong>Tarfy</strong>—running the full Real2Sim pipeline end-to-end, from digging through 10 years of Washington, D.C. government archives and Library of Congress plates to simulating 1,024 Microducks and editing the final film.</p>
+<p>My job wasn’t hand-writing every script or hunting through logs at 2 a.m. It was <strong>human-governed, agent-executed</strong>: I set the creative direction, reviewed the visual proofs, and approved the big calls—like ditching the blotchy game mesh or turning a passing pedestrian into our transition curtain. Meanwhile, <strong>Tarfy</strong> turned Antigravity from a generic coding agent into a disciplined Physical AI engineer—catching errors automatically, inspecting what actually broke, and improving its own workflow step by step instead of vibe-coding broken simulations.</p>
+<p>Look back at how the system caught real failures along the way—and corrected itself instead of guessing:</p>
+<ul>
+<li>The <strong>camera reconstruction</strong> looked great in still photos—until an automated motion flyby caught sky holes and clipping planes and pruned only the bad splats.</li>
+<li>The <strong>geospatial data</strong> seemed safest if you grabbed the newest year—until visual auditing caught 2025’s deep shadows and road construction and switched to a clean five-year median.</li>
+<li>The <strong>simulation mesh</strong> looked smooth to a tall humanoid—until tiny 5-centimeter robot feet fell through microscopic gaps, triggering a watertight floor seal grounded to 10-year LiDAR.</li>
+<li>The <strong>robot policy</strong> looked broken when ducks couldn’t stand up—until asset inspection proved the RL brain was fine and swapped the 3-collider model for the 70-collider full-contact body.</li>
+<li>The <strong>final real-to-sim cut</strong> looked seamless on paper—until frame-by-frame visual QA caught camera exposure swings, focus hunting, and grain mismatches and corrected them pixel by pixel.</li>
+</ul>
+<p>That is the hidden reality of Physical AI: <strong>robot policy failures are usually workflow failures long before they are model failures.</strong> They happen in the cracks between cameras, 3D geometry, physics, and learned policies—and teams routinely burn days and GPU budgets launching blind retrains before finding out the real culprit was a 5-centimeter floor gap or a missing collider.</p>
+<p>That is what we are building at <strong>Tarfy</strong>: the layer that sits above your robotics stack, catching workflow failures before you waste compute, pinpointing <em>why</em> something actually broke, and giving both small teams and AI agents the discipline to build, debug, and ship Physical AI systems in hours instead of weeks.</p>
+<p>And sometimes, the best way to prove it works is to notice a conference entrance is missing robots, take a three-minute walk with a pocket camera, borrow ten years of city history, and drop a thousand tiny bipedal ducks from the sky.</p>
+<hr>
+<p><em>Building robots and tired of losing days debugging simulation, data, and policy failures? Visit <a href="https://tarfycybernetics.com">tarfycybernetics.com</a> to see what we’re building at Tarfy—or explore the rest of our engineering series on the Tarfy Blog.</em></p>
+
+
+
+</section>
+
+<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-dji_osmo_pocket_3" class="csl-entry" role="listitem">
+1. DJI. (2024). <em>DJI osmo pocket 3</em>. <a href="https://www.dji.com/osmo-pocket-3">https://www.dji.com/osmo-pocket-3</a>
+</div>
+<div id="ref-ye2025gsplat" class="csl-entry" role="listitem">
+2. Ye, V., Li, R., Kerr, J., Turkulainen, M., Yi, B., Pan, Z., Seiskari, O., Ye, J., Hu, J., Tancik, M., &amp; Kanazawa, A. (2025). Gsplat: An open-source library for gaussian splatting. <em>Journal of Machine Learning Research</em>, <em>26</em>(34), 1–17. <a href="https://github.com/nerfstudio-project/gsplat">https://github.com/nerfstudio-project/gsplat</a>
+</div>
+<div id="ref-ravi2024sam2" class="csl-entry" role="listitem">
+3. <span class="nocase">Ravi, N., Gabeur, V., Hu, Y.-T., Hu, R., Ryali, C., Ma, T., Khedr, H., Rädle, R., Rolland, C., Gustafson, L., et al.</span> (2024). SAM 2: Segment anything in images and videos. <em>arXiv Preprint arXiv:2408.00714</em>. <a href="https://github.com/facebookresearch/sam2">https://github.com/facebookresearch/sam2</a>
+</div>
+<div id="ref-wu2025difix3d" class="csl-entry" role="listitem">
+4. Wu, J. Z., Zhang, Y., Turki, H., Ren, X., Gao, J., Shou, M. Z., Fidler, S., Gojcic, Z., &amp; Ling, H. (2025). Difix3D+: Improving 3D reconstructions with single-step diffusion models. <em>Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)</em>. <a href="https://research.nvidia.com/labs/toronto-ai/difix3d/">https://research.nvidia.com/labs/toronto-ai/difix3d/</a>
+</div>
+<div id="ref-dcocto2024geodata" class="csl-entry" role="listitem">
+5. District of Columbia Office of the Chief Technology Officer (OCTO). (2024). <em>Open data DC: Airborne QL1 LiDAR (2015–2024), 8 cm aerial orthophotos (2013–2025), and planimetrics GIS</em>. <a href="https://opendata.dc.gov/">https://opendata.dc.gov/</a>
+</div>
+<div id="ref-loc_habs_dc860" class="csl-entry" role="listitem">
+6. Library of Congress Prints and Photographs Division. (1990). <em>Oscar s. Straus memorial fountain, historic american buildings survey (HABS DC-860), designed by adolph alexander weinman</em>. <a href="https://www.loc.gov/pictures/">https://www.loc.gov/pictures/</a>
+</div>
+<div id="ref-wang2025vggt" class="csl-entry" role="listitem">
+7. Wang, J., Chen, M., Karaev, N., Vedaldi, A., Rupprecht, C., &amp; Novotny, D. (2025). VGGT: Visual geometry grounded transformer. <em>Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)</em>. <a href="https://github.com/facebookresearch/vggt">https://github.com/facebookresearch/vggt</a>
+</div>
+<div id="ref-hunyuan3d2025" class="csl-entry" role="listitem">
+8. Tencent Hunyuan3D Team. (2025). <em>Hunyuan3D 2.0: Scaling diffusion models for high resolution textured 3D assets generation</em>. <a href="https://github.com/Tencent/Hunyuan3D-2">https://github.com/Tencent/Hunyuan3D-2</a>
+</div>
+<div id="ref-laine2020nvdiffrast" class="csl-entry" role="listitem">
+9. Laine, S., Hellsten, J., Karras, T., Seol, Y., Lehtinen, J., &amp; Aila, T. (2020). Modular primitives for high-performance differentiable rendering. <em>ACM Transactions on Graphics (SIGGRAPH Asia)</em>, <em>39</em>(6). <a href="https://github.com/NVlabs/nvdiffrast">https://github.com/NVlabs/nvdiffrast</a>
+</div>
+<div id="ref-williams2024fvdb" class="csl-entry" role="listitem">
+10. Williams, F., Huang, J., Swartz, J., Klar, G., Thakkar, V., Cong, M., Ren, X., Li, R., Fuji-Tsang, C., Fidler, S., Sifakis, E., &amp; Museth, K. (2024). fVDB: A deep-learning framework for sparse, large-scale, and high-performance spatial intelligence. <em>ACM Transactions on Graphics (SIGGRAPH)</em>, <em>43</em>(4). <a href="https://www.openvdb.org/">https://www.openvdb.org/</a>
+</div>
+<div id="ref-nvidia2025isaaclab" class="csl-entry" role="listitem">
+11. NVIDIA Corporation. (2025). <em>NVIDIA isaac sim, isaac lab, and isaac lab-arena: Unified physical AI simulation framework</em>. <a href="https://github.com/isaac-sim/IsaacLab-Arena">https://github.com/isaac-sim/IsaacLab-Arena</a>
+</div>
+<div id="ref-pollen2025microduck" class="csl-entry" role="listitem">
+12. Pollen Robotics. (2025). <em>Microduck: Open-source software, reinforcement learning environments, and pre-trained policies</em>. <a href="https://github.com/pollen-robotics/microduck_rl">https://github.com/pollen-robotics/microduck_rl</a>
+</div>
+<div id="ref-soundverse_ai" class="csl-entry" role="listitem">
+13. Soundverse AI. (2026). <em>Soundverse AI: Generative AI music platform ("it’s raining robots" custom soundtrack)</em>. <a href="https://www.soundverse.ai/">https://www.soundverse.ai/</a>
+</div>
+</div></section></div></main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/boredengineer\.com");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<input type="hidden" id="giscus-base-theme" value="dark_high_contrast">
+<input type="hidden" id="giscus-alt-theme" value="dark_high_contrast">
+<script>
+  function loadGiscus() {
+    // Function to get the theme based on body class
+    const getTheme = () => {
+      let baseTheme = document.getElementById('giscus-base-theme').value;
+      let altTheme = document.getElementById('giscus-alt-theme').value;
+      if (authorPrefersDark) {
+          [baseTheme, altTheme] = [altTheme, baseTheme];
+      }
+      return document.body.classList.contains('quarto-dark') ? altTheme : baseTheme;
+    };
+    const script = document.createElement("script");
+    script.src = "https://giscus.app/client.js";
+    script.async = true;
+    script.dataset.repo = "renanmb/boredengineer-quarto-website-test";
+    script.dataset.repoId = "R_kgDORin_Zw";
+    script.dataset.category = "Announcements";
+    script.dataset.categoryId = "DIC_kwDORin_Z84C4YyK";
+    script.dataset.mapping = "pathname";
+    script.dataset.reactionsEnabled = "1";
+    script.dataset.emitMetadata = "0";
+    script.dataset.inputPosition = "bottom";
+    script.dataset.theme = getTheme();
+    script.dataset.lang = "en";
+    script.crossOrigin = "anonymous";
+    // Append the script to the desired div instead of at the end of the body
+    document.getElementById("quarto-content").appendChild(script);
+  }
+  loadGiscus();
+</script>
+</div> <!-- /content -->
+<script defer="" src="story.js"></script>
+
+
+
+
+<script src="../../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

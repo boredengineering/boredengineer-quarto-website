@@ -1,5 +1,16 @@
 [
   {
+    "listing": "/blog.html",
+    "items": [
+      "/posts/to-vibe-code-or-not-to-vibe-code/index.html",
+      "/posts/worker-safety-cosmos-reason-2/index.html",
+      "/posts/microduck-rain-gtc-dc/index.html",
+      "/posts/rectified-flows-visual-intro/index.html",
+      "/posts/getting-started-isaac-sim-isaac-lab/index.html",
+      "/posts/claude-code-leak-npm-sourcemap/index.html"
+    ]
+  },
+  {
     "listing": "/projects.html",
     "items": [
       "/projects/predicting-stroke-risk-logistic-regression/index.html",
@@ -9,16 +20,6 @@
       "/projects/making-awesome-tts-chatbot/index.html",
       "/projects/making-awesome-transcribing-bot/index.html",
       "/projects/how-to-make-quarto-website/index.html"
-    ]
-  },
-  {
-    "listing": "/blog.html",
-    "items": [
-      "/posts/to-vibe-code-or-not-to-vibe-code/index.html",
-      "/posts/worker-safety-cosmos-reason-2/index.html",
-      "/posts/rectified-flows-visual-intro/index.html",
-      "/posts/getting-started-isaac-sim-isaac-lab/index.html",
-      "/posts/claude-code-leak-npm-sourcemap/index.html"
     ]
   }
 ]
